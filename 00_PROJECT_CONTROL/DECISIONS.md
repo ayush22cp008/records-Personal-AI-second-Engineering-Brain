@@ -114,3 +114,17 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - If essential older context is unavailable or cannot be recovered reliably, ask the user for the missing information.
 - **Deferred capability:** Persistent history and retrieval of context across separate conversations remain part of Step 2 — Memory + RAG.
 - **Guardrail:** The initial context-budget strategy and selection/truncation rules still need technical specification and testing. Do not claim perfect recall of an arbitrarily long conversation.
+
+### STEP1-009 — Persistent chat session history
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Step 1 will save chat conversations so the user can return to previous sessions.
+- **Expected capabilities:**
+  - Start a new conversation.
+  - Save conversation history.
+  - Reopen a previously saved conversation and continue it with its own context.
+  - Keep separate conversations' messages and context isolated from one another.
+- **Conceptual distinction:** Chat history is a record of conversations. It is not the same as Step 2 memory, which will extract, organize, and retrieve useful knowledge across conversations.
+- **Implementation detail pending:** The storage mechanism (local persistence versus a lightweight database) and related lifecycle details will be selected during technical design. This approval does not mandate PostgreSQL or another specific database.
+- **Guardrail:** Reopening a conversation should restore that session's own history; it must not silently mix messages from other sessions.
