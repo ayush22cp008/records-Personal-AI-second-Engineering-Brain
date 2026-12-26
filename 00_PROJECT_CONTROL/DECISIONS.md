@@ -169,3 +169,21 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Handle request timeouts and empty or incomplete model responses explicitly.
   - Preserve the conversation's existing history when a model request fails; do not store a failed or unsuccessful assistant response as if it were a successful answer.
 - **Guardrail / pending specification:** Retry eligibility, retry count, backoff, timeout values, normalized error categories, and exact persistence/rollback behaviour must be defined in the technical design and verified by tests. This decision does not authorize unlimited retries or imply that every provider failure is recoverable.
+
+### STEP1-013 — Step 1 functional testing and validation scope
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Before treating Step 1 as ready for daily use, validate its core conversational workflows, context handling, persistence, configuration, and failure behaviour.
+- **Approved test areas:**
+  1. Normal coding questions and technical explanations.
+  2. Understanding supplied code and maintaining context across multi-message discussions.
+  3. Feature planning and code generation from stated requirements.
+  4. Debugging using code, logs, and other evidence supplied by the user.
+  5. Code review and constructive technical corrections.
+  6. Conversation creation, saving, reopening, continuation, and isolation between conversations.
+  7. Applying general preferences from local configuration and project-specific instructions supplied in the conversation.
+  8. Handling API failures, rate limits, timeouts, and empty or incomplete model responses.
+  9. Evidence-based collaboration: challenge incorrect assumptions when warranted rather than agreeing automatically, and incorporate supported user corrections.
+- **Validation rule:** Passing these functional tests is necessary but does not by itself complete Step 1. The existing completion gate remains: Ayush uses the system daily for real web-development work for at least 1–2 weeks, followed by the required README and short demo.
+- **Guardrail / pending specification:** Individual test cases, fixtures, expected outcomes, severity criteria, and any automated versus manual test split will be defined in the test plan. Do not claim a test passed without recorded execution evidence.
