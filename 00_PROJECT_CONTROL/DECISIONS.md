@@ -141,3 +141,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - **Top area:** Current conversation title and optional workflow starters.
 - **Goal:** Provide a familiar, straightforward interface that supports both starting conversations and returning to saved sessions.
 - **Guardrail:** This establishes the high-level layout. Responsive behaviour, detailed visual design, accessibility, loading states, and interaction details remain to be specified during UX design.
+
+### STEP1-011 — Initial backend API direction
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Use a simple FastAPI backend API for chat and conversation management. The frontend communicates with FastAPI; the backend handles model requests and conversation persistence.
+- **Initially proposed endpoints:**
+  - `POST /chat` — Submit a message and receive the assistant response.
+  - `GET /conversations` — List saved conversations.
+  - `POST /conversations` — Create a conversation.
+  - `GET /conversations/{id}` — Load a conversation and its messages.
+  - `DELETE /conversations/{id}` — Delete a conversation.
+- **Chat request responsibility:** The chat request should include the conversation ID and the user's new message. The backend retrieves the relevant conversation history; the frontend should not be responsible for supplying the entire history as authoritative context.
+- **Rationale:** Centralizing history retrieval and model orchestration in the backend provides a single controlled source for conversation context and avoids trusting a client-supplied transcript as the complete conversation record.
+- **Guardrail / pending specification:** These are the approved initial API direction and endpoint responsibilities, not yet a finalized OpenAPI contract. Exact request/response schemas, validation, error formats, status codes, concurrency behaviour, and endpoint naming/details must be specified and tested before implementation.
