@@ -156,3 +156,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Chat request responsibility:** The chat request should include the conversation ID and the user's new message. The backend retrieves the relevant conversation history; the frontend should not be responsible for supplying the entire history as authoritative context.
 - **Rationale:** Centralizing history retrieval and model orchestration in the backend provides a single controlled source for conversation context and avoids trusting a client-supplied transcript as the complete conversation record.
 - **Guardrail / pending specification:** These are the approved initial API direction and endpoint responsibilities, not yet a finalized OpenAPI contract. Exact request/response schemas, validation, error formats, status codes, concurrency behaviour, and endpoint naming/details must be specified and tested before implementation.
+
+### STEP1-012 — Model request error handling and reliability
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** The application should handle model-provider failures explicitly and provide understandable feedback without corrupting saved conversation history.
+- **Expected behaviour:**
+  - Show clear, understandable errors when a model API request fails.
+  - Retry eligible temporary failures and rate limits within controlled limits.
+  - Do not automatically retry invalid requests or authentication failures.
+  - Handle request timeouts and empty or incomplete model responses explicitly.
+  - Preserve the conversation's existing history when a model request fails; do not store a failed or unsuccessful assistant response as if it were a successful answer.
+- **Guardrail / pending specification:** Retry eligibility, retry count, backoff, timeout values, normalized error categories, and exact persistence/rollback behaviour must be defined in the technical design and verified by tests. This decision does not authorize unlimited retries or imply that every provider failure is recoverable.
