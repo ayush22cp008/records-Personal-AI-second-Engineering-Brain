@@ -52,3 +52,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Select the appropriate depth from the task context, while allowing the user to explicitly request a shorter or deeper explanation.
 - **Goal:** Keep routine interactions efficient while providing enough technical reasoning for sound engineering decisions and meaningful learning.
 - **Guardrail:** Adaptive explanation depth must remain consistent with the evidence-based collaborative behaviour in STEP1-002. Explanations should provide useful decision rationale, not private hidden chain-of-thought.
+
+### STEP1-004 — Conversation context and cross-conversation continuity sequencing
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; Step 2 — Memory + RAG
+- **Decision:** The overall product should eventually support both (A) context within an active conversation and (B) relevant project context carried across separate conversations. These capabilities will be implemented in sequence, not all at once.
+- **Step 1 scope:** Implement the basic active-conversation context needed for coherent follow-ups. The partner should use earlier messages in the current conversation, resolve references to previously discussed code/errors/approaches where possible, incorporate user corrections, and ask when essential context is missing rather than inventing it.
+- **Deferred to Step 2:** Persistent cross-conversation project memory and retrieval of relevant context in a new conversation belong to the Memory + RAG step. They are not required for Step 1's initial implementation.
+- **Sequencing rule:** First build and validate the Step 1 basics. Proceed to Step 2 only after Step 1 works correctly and meets its agreed validation/completion gate; do not expand into persistent memory prematurely.
+- **Guardrail:** This decision approves the capability direction and sequencing. Detailed active-history limits, session lifecycle, storage, and context-management implementation remain to be specified.
