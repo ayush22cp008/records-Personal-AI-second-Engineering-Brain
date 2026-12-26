@@ -86,3 +86,17 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Interaction rule:** Workflow starters are optional prompts/guides, not separate restricted modes. The user can continue with natural conversation, change direction, or provide additional context at any time.
 - **Goal:** Keep the interface flexible and familiar while making common coding workflows easy to start.
 - **Guardrail:** The interface remains a conversational coding partner. These starters do not grant repository access, code-editing, or terminal-execution capabilities in Step 1.
+
+### STEP1-007 — Clarification and assumption handling
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** The coding partner should avoid both unnecessary clarification questions and unsupported assumptions.
+- **Expected behaviour:**
+  - If enough information is available, proceed without asking unnecessary questions.
+  - If a minor detail is missing, make a reasonable assumption and state it clearly.
+  - If an important detail is missing, ask a focused clarification question before proceeding.
+  - Never invent unnecessary project structure, code, API behaviour, or test results.
+  - During debugging, request relevant code, error logs, or reproduction steps when they are needed to investigate reliably.
+- **Goal:** Keep interactions efficient while preventing fabricated project details and conclusions.
+- **Guardrail:** Assumptions must be identified as assumptions; do not present them as verified facts. Ask for evidence when it materially affects correctness.
