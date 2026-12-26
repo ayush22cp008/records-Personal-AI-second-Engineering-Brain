@@ -62,3 +62,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Deferred to Step 2:** Persistent cross-conversation project memory and retrieval of relevant context in a new conversation belong to the Memory + RAG step. They are not required for Step 1's initial implementation.
 - **Sequencing rule:** First build and validate the Step 1 basics. Proceed to Step 2 only after Step 1 works correctly and meets its agreed validation/completion gate; do not expand into persistent memory prematurely.
 - **Guardrail:** This decision approves the capability direction and sequencing. Detailed active-history limits, session lifecycle, storage, and context-management implementation remain to be specified.
+
+### STEP1-005 — Local configuration for coding preferences
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Step 1 will load the user's general coding preferences and standards from a simple local configuration file.
+- **Configuration intent:** The file will hold general preferences such as code style, naming conventions, preferred practices, and relevant technology preferences. Its exact schema and initial contents will be defined during detailed requirements and implementation planning.
+- **Project-specific guidance:** Requirements or conventions that apply only to a particular project can be supplied in the active conversation in Step 1; they do not need to be added to the general preferences file.
+- **Deferred capability:** Persistent, searchable preference and project-context memory across separate conversations remains part of Step 2 — Memory + RAG. Step 1's local configuration is a deliberately simple foundation, not a full memory system.
+- **Guardrail:** Do not add a database, embeddings, RAG, or automatic cross-conversation retrieval to Step 1 merely to load this configuration.
