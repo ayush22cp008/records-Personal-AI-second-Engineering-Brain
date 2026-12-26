@@ -128,3 +128,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Conceptual distinction:** Chat history is a record of conversations. It is not the same as Step 2 memory, which will extract, organize, and retrieve useful knowledge across conversations.
 - **Implementation detail pending:** The storage mechanism (local persistence versus a lightweight database) and related lifecycle details will be selected during technical design. This approval does not mandate PostgreSQL or another specific database.
 - **Guardrail:** Reopening a conversation should restore that session's own history; it must not silently mix messages from other sessions.
+
+### STEP1-010 — Chat application layout
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Use a familiar ChatGPT-style chat layout.
+- **Layout elements:**
+  - **Left sidebar:** New Chat action and list of previous conversations.
+  - **Main area:** Current conversation messages and assistant responses.
+  - **Bottom composer:** Message input and send button.
+  - **Top area:** Current conversation title and optional workflow starters.
+- **Goal:** Provide a familiar, straightforward interface that supports both starting conversations and returning to saved sessions.
+- **Guardrail:** This establishes the high-level layout. Responsive behaviour, detailed visual design, accessibility, loading states, and interaction details remain to be specified during UX design.
