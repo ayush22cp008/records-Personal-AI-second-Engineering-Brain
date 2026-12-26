@@ -187,3 +187,19 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   9. Evidence-based collaboration: challenge incorrect assumptions when warranted rather than agreeing automatically, and incorporate supported user corrections.
 - **Validation rule:** Passing these functional tests is necessary but does not by itself complete Step 1. The existing completion gate remains: Ayush uses the system daily for real web-development work for at least 1–2 weeks, followed by the required README and short demo.
 - **Guardrail / pending specification:** Individual test cases, fixtures, expected outcomes, severity criteria, and any automated versus manual test split will be defined in the test plan. Do not claim a test passed without recorded execution evidence.
+
+### STEP1-014 — Milestone-based implementation approach
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Implement Step 1 through small, sequential, independently verifiable milestones rather than one large end-to-end Antigravity task.
+- **Initial milestone sequence:**
+  1. Project foundation and configuration.
+  2. Backend model integration and error handling.
+  3. Conversation storage and API.
+  4. Frontend chat interface.
+  5. Context handling and workflow starters.
+  6. Integration testing and bug fixing.
+  7. Daily-use validation and documentation.
+- **Execution expectations:** Before each milestone is assigned, define its scope, expected deliverables/files, dependencies, and verification criteria. Review evidence from the completed milestone before authorizing the next one.
+- **Guardrail:** This is an approved high-level sequence, not a finalized implementation task list or authorization to begin coding. Exact ordering and boundaries may be adjusted during technical design when dependencies or evidence justify it; any material change must be explained and approved.
