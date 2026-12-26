@@ -237,3 +237,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Rationale:** A single PostgreSQL database can support the initial relational persistence needs and the planned future vector-retrieval capabilities, avoiding a database migration solely to introduce those capabilities.
 - **Scope boundary:** Step 1 does not include implementing pgvector, embedding generation, semantic search, RAG, or long-term memory. Those capabilities remain deferred to their appropriate future phase.
 - **Guardrail:** PostgreSQL is selected; the hosting provider, managed database provider, deployment topology, exact schema, indexes, and pgvector rollout/version remain to be specified during the relevant technical design. Do not install or introduce vector functionality into Step 1 without an approved implementation requirement.
+
+
+### STEP1-018 — Docker Compose for local PostgreSQL
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; local development environment
+- **Decision:** Run the local PostgreSQL database using Docker Compose.
+- **Rationale:** This provides a reproducible local database environment and keeps database setup separate from the host operating system. The application can later connect to a hosted PostgreSQL service through environment-specific configuration without changing its overall database access architecture.
+- **Scope boundary:** Docker Compose is selected for local PostgreSQL only. This does not select a production hosting provider or require the production database to run in Docker.
+- **Guardrail:** The Compose configuration, PostgreSQL version, credentials handling, persistent volume, health check, and startup instructions must be specified during implementation planning. Secrets must not be committed to source control.
