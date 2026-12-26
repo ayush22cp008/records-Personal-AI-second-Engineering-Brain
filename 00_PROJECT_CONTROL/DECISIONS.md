@@ -72,3 +72,17 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Project-specific guidance:** Requirements or conventions that apply only to a particular project can be supplied in the active conversation in Step 1; they do not need to be added to the general preferences file.
 - **Deferred capability:** Persistent, searchable preference and project-context memory across separate conversations remains part of Step 2 — Memory + RAG. Step 1's local configuration is a deliberately simple foundation, not a full memory system.
 - **Guardrail:** Do not add a database, embeddings, RAG, or automatic cross-conversation retrieval to Step 1 merely to load this configuration.
+
+### STEP1-006 — Simple chat interface with optional workflow starters
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** The primary interface will be a normal conversational chat input where the user can ask any web-development question or request. The interface will also offer optional predefined workflow starters:
+  - Understand Code
+  - Plan Feature
+  - Generate Code
+  - Debug Error
+  - Review Code
+- **Interaction rule:** Workflow starters are optional prompts/guides, not separate restricted modes. The user can continue with natural conversation, change direction, or provide additional context at any time.
+- **Goal:** Keep the interface flexible and familiar while making common coding workflows easy to start.
+- **Guardrail:** The interface remains a conversational coding partner. These starters do not grant repository access, code-editing, or terminal-execution capabilities in Step 1.
