@@ -211,3 +211,29 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Decision / review outcome:** After reviewing the capabilities and requirements discussed for Step 1, Ayush confirmed that no additional capabilities are currently missing or need to be added to the agreed initial scope.
 - **Planning implication:** Proceed to detailed technical design using the approved Step 1 decisions and constraints. Do not add speculative features or expand scope without a concrete requirement and user approval.
 - **Guardrail:** This confirms that the current scope review found no further requested capabilities; it does not mean technical design, implementation specifications, or acceptance criteria are complete.
+
+
+### STEP1-016 — Local-first development and hosted deployment direction
+
+- **Status:** Approved by Ayush
+- **Scope:** Personal AI Engineering Brain; initial application deployment strategy
+- **Decision:** Develop and validate the application locally first, then deploy it online.
+- **Architecture implications:**
+  - The local and hosted environments should use the same application architecture, with environment-specific configuration.
+  - The Next.js frontend should run locally during development and be deployable online.
+  - The FastAPI backend should run locally and be deployable separately or alongside the frontend.
+  - Groq credentials and other secrets must remain backend-side and be supplied through environment variables; secrets must never be committed to source control.
+  - Persistence must support local development and the eventual hosted environment.
+  - Development and production configuration must be kept separate.
+- **Not selected:** This decision does not select Vercel, a backend hosting provider, or any specific hosting service.
+- **Guardrail:** Hosting-provider selection and production deployment details remain open for later design.
+
+### STEP1-017 — PostgreSQL as the initial database; pgvector reserved for future capabilities
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; future Memory + RAG capabilities
+- **Decision:** Use PostgreSQL from the beginning as the application's database for persistent conversation and message storage.
+- **Future capability direction:** Plan for the PostgreSQL pgvector extension to support vector embedding storage and similarity search in a future phase. This can form part of the foundation for semantic search, retrieval-augmented generation (RAG), and long-term memory.
+- **Rationale:** A single PostgreSQL database can support the initial relational persistence needs and the planned future vector-retrieval capabilities, avoiding a database migration solely to introduce those capabilities.
+- **Scope boundary:** Step 1 does not include implementing pgvector, embedding generation, semantic search, RAG, or long-term memory. Those capabilities remain deferred to their appropriate future phase.
+- **Guardrail:** PostgreSQL is selected; the hosting provider, managed database provider, deployment topology, exact schema, indexes, and pgvector rollout/version remain to be specified during the relevant technical design. Do not install or introduce vector functionality into Step 1 without an approved implementation requirement.
