@@ -100,3 +100,17 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - During debugging, request relevant code, error logs, or reproduction steps when they are needed to investigate reliably.
 - **Goal:** Keep interactions efficient while preventing fabricated project details and conclusions.
 - **Guardrail:** Assumptions must be identified as assumptions; do not present them as verified facts. Ask for evidence when it materially affects correctness.
+
+### STEP1-008 — Active conversation history and context budgeting
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision:** Responses should use relevant earlier messages from the active conversation, while operating within a controlled model context/token budget.
+- **Expected behaviour:**
+  - Include relevant prior messages from the current conversation when preparing a response.
+  - Preserve and prioritize important requirements, decisions, code snippets, and user corrections.
+  - Manage the amount of conversation history sent to the model so requests remain within the model's context limits.
+  - When the full history cannot fit, prioritize the context most relevant to the current request rather than silently implying that omitted history was considered.
+  - If essential older context is unavailable or cannot be recovered reliably, ask the user for the missing information.
+- **Deferred capability:** Persistent history and retrieval of context across separate conversations remain part of Step 2 — Memory + RAG.
+- **Guardrail:** The initial context-budget strategy and selection/truncation rules still need technical specification and testing. Do not claim perfect recall of an arbitrarily long conversation.
