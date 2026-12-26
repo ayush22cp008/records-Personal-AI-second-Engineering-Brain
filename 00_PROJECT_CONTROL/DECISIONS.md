@@ -203,3 +203,11 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   7. Daily-use validation and documentation.
 - **Execution expectations:** Before each milestone is assigned, define its scope, expected deliverables/files, dependencies, and verification criteria. Review evidence from the completed milestone before authorizing the next one.
 - **Guardrail:** This is an approved high-level sequence, not a finalized implementation task list or authorization to begin coding. Exact ordering and boundaries may be adjusted during technical design when dependencies or evidence justify it; any material change must be explained and approved.
+
+### STEP1-015 — Initial Step 1 capability-scope review completed
+
+- **Status:** Confirmed by Ayush
+- **Scope:** Step 1 — Personal Coding Partner
+- **Decision / review outcome:** After reviewing the capabilities and requirements discussed for Step 1, Ayush confirmed that no additional capabilities are currently missing or need to be added to the agreed initial scope.
+- **Planning implication:** Proceed to detailed technical design using the approved Step 1 decisions and constraints. Do not add speculative features or expand scope without a concrete requirement and user approval.
+- **Guardrail:** This confirms that the current scope review found no further requested capabilities; it does not mean technical design, implementation specifications, or acceptance criteria are complete.
