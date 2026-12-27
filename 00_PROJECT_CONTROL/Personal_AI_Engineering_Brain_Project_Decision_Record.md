@@ -455,3 +455,14 @@ Settled user decisions remain unchanged: no conversation deletion, metadata-only
 The revised plan resolves the design-level review points for API mapping, lease duration, constraint invariants, and pagination/message_count. Local PostgreSQL availability/version and dependency compatibility against the actual local Python runtime remain M3-S0 environment checks.
 
 **Current authorization:** Revised plan is ready for review. M3 implementation remains NOT AUTHORIZED / NOT STARTED until Ayush explicitly approves the revised plan. No source code, dependency installation, database setup, source commit/push, merge, or deployment is authorized by this review approval.
+
+
+## 20. M3 implementation approval — 27 December 2026
+
+Ayush explicitly approved the revised M3 implementation plan in Chat 2 on 2026-12-27. The formal approval record is `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md` (records commit `d98d6db2e8190750fb41cf14a7279bc06fb2ca6a`).
+
+**Authorization state:** M3 implementation is APPROVED TO BEGIN. The first authorized stage is M3-S0: inspect the local source repository and actual Python runtime, verify PostgreSQL installation/version and local setup path, and select dependency versions compatible with the environment. Do not assume PostgreSQL or Docker is installed.
+
+The approved plan and 12 acceptance criteria remain authoritative. Preserve no conversation deletion, metadata-only conversation listing, current-message-only LLM context, stale-PENDING recovery after 30 seconds, stale-PROCESSING recovery after the 150-second lease, attempt-token completion fencing, normalized API errors, and safe database logging.
+
+**Separate authorization boundaries:** This approval does not authorize deployment, merge, or source-code commits/pushes; each requires separate explicit approval. It does authorize beginning implementation work within the approved plan. No implementation, tests, dependency installation, database setup, or source changes are claimed as completed by this approval record.
