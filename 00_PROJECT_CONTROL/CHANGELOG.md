@@ -18,7 +18,11 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Step 1 remains in progress overall because its broader daily-use completion gate has not yet been demonstrated.
 - Finalized the M2 proposal using Ayush's selected Option A: temporary stateless local integration route/test harness, separate from the final persistence-aware chat API.
 - **Ayush explicitly approved M2 implementation on 2026-12-27.** Approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone2_ModelClientAndGroqIntegration.md`.
-- M2 is authorized but implementation/test evidence is pending; M3 remains not started and not authorized.
+- M2 implementation completed within the approved scope: provider-independent ModelClient, Groq adapter, centralized prompt/service, development-only model-check route, bounded retry/error/output handling, and automated tests.
+- Ayush reported the post-fix backend suite passed: 48 passed, 1 non-blocking warning; he also completed a real local Swagger request to Groq with HTTP 200 and a normal completed response.
+- ChatGPT reviewed source architecture, adapter isolation, reliability behavior, route guard, and scope; two test-only reliability fixes were committed to the M2 feature branch.
+- **Ayush explicitly accepted M2 (all M2-AC1 through M2-AC11) on 2026-12-27.** Formal acceptance: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`. M2 is closed.
+- Overall Step 1 remains in progress. M2 acceptance does not authorize merge, deployment, or M3; M3 requires separate explicit approval.
 
 ## 2026-12-26
 
