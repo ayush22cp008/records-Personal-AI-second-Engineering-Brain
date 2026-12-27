@@ -77,3 +77,18 @@ Non-blocking warning: `StarletteDeprecationWarning` from `fastapi.testclient` re
 - **Records repository:** https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain (`main`)
 
 **Do not merge, deploy, start M3, or mark M2 accepted. Pending Ayush review and real local Groq verification.**
+
+## 6. Post-Review Test Reliability Fixes (27 December 2026)
+
+Following direct source review, two test-only corrections were committed to the M2 source branch:
+
+- `backend/tests/test_groq_adapter.py`: the HTTP-date `Retry-After` test now freezes the adapter clock and asserts the exact five-second wait. This prevents ordinary exponential backoff from satisfying the test accidentally.
+- `backend/tests/test_config.py`: the defaults test now removes `MODEL_MAX_TOTAL_DURATION_SECONDS` and other relevant environment overrides, and stubs `load_dotenv()` so a developer's local `.env` cannot affect the defaults assertion.
+
+Source commits:
+- `34c34924d1965b19a46766d9fce6286377db9ea0` — verify HTTP-date `Retry-After` is honored.
+- `64e200f0abeb9368ec6157de39e75a1477b151a0` — isolate settings defaults from local environment.
+
+**Verification status:** These two edits were inspected after commit. The automated test suite has **not yet been rerun after these edits**, and no live Groq API request has been performed by ChatGPT. The previously reported `48 passed, 1 warning` result predates these corrections and must not be treated as post-fix test evidence.
+
+**Milestone status remains unchanged:** awaiting Ayush's local post-fix test run, real local Groq verification, review, and explicit acceptance. No merge, deployment, or M3 authorization is implied.
