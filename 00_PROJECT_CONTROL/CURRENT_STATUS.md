@@ -21,13 +21,13 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 ## Active
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
-- Milestone 2: not yet defined/approved or started. Do not begin implementation until its scope, acceptance criteria, and required approval are recorded.
+- Milestone 2 — ModelClient and Groq Integration: **APPROVED FOR IMPLEMENTATION** by Ayush on 2026-12-27. Implementation is authorized within the finalized Option A scope; work has not yet been evidenced as started or completed.
 
 ## Next
-1. Review the remaining Step 1 capability requirements and authoritative build order.
-2. Prepare a focused Milestone 2 proposal with objective, scope, exclusions, acceptance criteria, and verification evidence.
-3. Present the proposal to Ayush for approval before implementation.
-4. After approval, prepare the implementation instruction and proceed within the approved scope only.
+1. Begin M2 implementation through Antigravity using the finalized M2 proposal and the approved implementation boundary.
+2. Record implementation commits, automated test results, and manual verification evidence as they become available.
+3. Ayush performs the real local Groq verification and reviews all M2 acceptance evidence before deciding whether to accept M2.
+4. Do not begin M3 without separate approval.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
