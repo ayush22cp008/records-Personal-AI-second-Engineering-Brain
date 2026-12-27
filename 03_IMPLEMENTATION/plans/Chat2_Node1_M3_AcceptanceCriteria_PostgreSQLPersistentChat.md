@@ -58,51 +58,50 @@ Retrieving a conversation may return its persisted message history for the appli
 - Invalid conversation references and invalid message states are rejected safely.
 
 ### M3-AC6 — Chat and conversation API contract
-The implementation exposes documented, validated API endpoints for:
-- Creating a conversation.
-- Listing conversation metadata.
-- Retrieving one conversation with its message history.
-- Sending a user message through the persistence-aware chat flow.
-- Retrying generation for an existing failed user message.
+The implementation exposes documented, validated API endpoints for creating conversations, listing metadata, retrieving persisted history, sending a message, and retrying generation for an existing message.
 
-The final route/method/payload details must be specified in the M3 implementation plan before implementation. The API must not expose the M2 development-only model-check route as the production chat contract.
+The implementation plan fixes exact routes, request/response schemas, validation rules, and normalized HTTP error mapping before implementation. The M2 development-only model-check route is not the production chat contract.
 
 ### M3-AC7 — Persistence-first generation lifecycle
-- Persist the user message before calling the ModelClient.
-- A newly accepted user message enters the PENDING state.
-- Call the existing ModelClient using only the current user message; do not include prior conversation messages.
-- On successful generation, persist exactly one assistant response for that user message and mark the user message COMPLETED.
-- On a terminal generation failure, preserve the user message and mark it FAILED.
+- Validate and normalize the submitted message before persistence: trim surrounding whitespace, reject an empty result, and enforce the 4,000-character maximum.
+- Persist the user message before calling the ModelClient. A newly accepted user message enters PENDING.
+- Atomically claim it as PROCESSING and call the existing ModelClient using only the current user message; do not include prior conversation messages.
+- On successful generation, persist exactly one assistant response for that user message and mark the user message COMPLETED in one transaction, using an atomic conditional completion update that verifies the active attempt token before inserting the assistant response.
+- On a terminal generation failure, preserve the user message and mark it FAILED only if the same attempt still owns it.
 - A provider/network failure must not erase the persisted user message.
 - The lifecycle and state transitions are deterministic and covered by tests.
 
-### M3-AC8 — Retry existing failed messages
-- A failed user message can be retried through a dedicated retry operation.
-- Retry operates on the existing persisted user message; it does not insert a duplicate user message.
-- A successful retry persists one assistant response and transitions the original user message to COMPLETED.
-- A message already COMPLETED cannot be regenerated through the retry operation.
+### M3-AC8 — Retry and recover existing messages
+- A FAILED user message can be retried through a dedicated retry operation.
+- A PENDING user message older than the defined pending-recovery threshold (30 seconds) can be recovered through the same retry operation. This covers a process crash or database failure after the PENDING commit but before the initial PROCESSING claim.
+- FAILED retry and stale-PENDING recovery both operate on the existing persisted user message; neither inserts a duplicate user message.
+- Claiming either eligible state is atomic and assigns a fresh generation-attempt token.
+- A successful retry/recovery persists one assistant response and transitions the original user message to COMPLETED.
+- A message already COMPLETED cannot be regenerated through the retry operation. A fresh PENDING message younger than the threshold and an actively PROCESSING message are not eligible for recovery.
 - Invalid, missing, or non-retryable message states return clear normalized errors.
 - Retry behavior remains bounded by the existing M2 ModelClient/provider timeout and retry policy.
 
 ### M3-AC9 — Duplicate and concurrency protection
-- Concurrent retry attempts cannot create multiple assistant responses for the same user message.
-- Enforce the invariant using appropriate database constraints and transaction/locking strategy, not only an in-process check.
+- Concurrent retry/recovery attempts cannot create multiple assistant responses for the same user message.
+- Enforce the invariant using database constraints and transaction-safe conditional updates, not only an in-process check.
+- Completion must first atomically transition the user row from PROCESSING to COMPLETED only when its generation_attempt_id matches the worker's token; only if that conditional update returns the row may the same transaction insert the assistant response.
 - State transitions are safe under concurrent requests and process restarts.
-- Do not claim exactly-once execution at the external Groq/provider level. A timeout or network failure can leave provider execution ambiguous; the application must prevent duplicate persisted assistant responses.
+- Do not claim exactly-once execution at the external Groq/provider level. A timeout or network failure can leave provider execution ambiguous; the application must prevent stale workers and duplicate persisted assistant responses.
 
 ### M3-AC10 — Error handling, privacy, and regression safety
 - Database, validation, and provider failures produce safe, normalized API errors.
-- No stack traces, API keys, credentials, or provider-sensitive internals are exposed to clients.
+- No stack traces, API keys, credentials, connection URLs, SQL parameters, or provider-sensitive internals are exposed to clients or logs.
+- SQLAlchemy engine parameter hiding is enabled. Central database-error handling logs only safe exception classification (exception type and SQLSTATE where available), never exception strings or tracebacks that may contain message content or credentials.
+- Database configuration is optional at application startup and database connections are lazy; database-backed endpoints return a safe 503 when the database is not configured or unavailable. The existing health endpoint and M2 tests continue to work without DATABASE_URL.
 - Logs do not contain credentials or full private prompts/responses.
 - Existing M2 timeout, bounded retry, empty/truncated output, and provider error behavior remain intact.
-- Existing health endpoint continues to work.
 
 ### M3-AC11 — Automated and manual verification
 - Unit tests cover services, repositories, validation, and state transitions where applicable.
 - Integration tests run against PostgreSQL, not only SQLite or mocks, for database-specific behavior.
-- Tests cover fresh migrations, conversation creation/list/retrieval, message persistence, restart durability, successful generation, failed generation, retry, duplicate prevention, and concurrent retry behavior.
-- M1 and M2 regression suites pass.
-- Ayush manually verifies the local end-to-end chat flow, persistence after backend restart, and retry behavior against the configured local PostgreSQL/Groq setup.
+- Tests cover fresh migrations, conversation creation/list/retrieval, message persistence, restart durability, successful generation, failed generation, FAILED retry, stale-PENDING recovery after the commit-before-claim failure window, duplicate prevention, stale-worker fencing, and concurrent retry/recovery behavior.
+- M1 and M2 regression suites pass, including health behavior when DATABASE_URL is absent.
+- Ayush manually verifies the local end-to-end chat flow, persistence after backend restart, and retry/recovery behavior against the configured local PostgreSQL/Groq setup.
 - Evidence provenance must distinguish tests run by Ayush, Antigravity, and ChatGPT. No test is claimed as executed unless evidence is available.
 
 ### M3-AC12 — Scope discipline
