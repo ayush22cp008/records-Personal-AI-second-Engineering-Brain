@@ -1,0 +1,378 @@
+# Personal AI Engineering Brain — Project Decision Record
+
+**Record updated:** 26 December 2026  
+**Status:** Step 1 — Groq operational verification substantially complete; application implementation not started.  
+**Current build step:** Step 1 — Personal Coding Partner.
+
+## 1. Purpose and relationship to the project's source documents
+
+This record captures agreed decisions, implementation constraints, current status, and the next authorized action. It must remain aligned with these project documents:
+
+1. **Master Vision & Build Strategy** — primary long-term vision and original six development phases.
+2. **Capability Roadmap & Future Direction** — capability scope, purpose, and distinction between capabilities to build now, start simply, and reserve for the future.
+3. **Build Order Plan** — authoritative implementation sequence, step completion gates, daily-use requirement, and public-artifact requirement.
+
+These documents have distinct roles and must not silently replace or contradict one another:
+
+- The Master Vision defines the destination.
+- The Capability Roadmap defines the capability landscape.
+- The Build Order Plan determines the order in which capabilities are implemented and when a step is considered complete.
+- This Decision Record records the decisions and tracks the current state.
+
+**Conflict-resolution rule:** Follow the Master Vision for the overall purpose, the Capability Roadmap for intended capabilities and future direction, and the Build Order Plan for implementation order and step exit criteria. A capability marked "Build now" in the Roadmap is in the intended near-term scope; it does not authorize skipping earlier steps in the Build Order Plan. If a real conflict is discovered, document it and ask the user before changing a settled requirement.
+
+## 2. Project identity and governing constraints
+
+**Project:** Personal AI Engineering Brain.
+
+**Positioning:** An AI engineering brain for the user's web-development work, not a general-purpose AI platform.
+
+**Core goal:** Build a persistent personal AI engineering collaborator that understands the user's projects, decisions, knowledge, goals, tools, and history; helps plan, code, test, review, and learn from evidence; and operates under controlled human supervision.
+
+Governing constraints from the Build Order Plan and Capability Roadmap:
+
+1. Build one step at a time. Do not begin the next build step until the current step's "Done when" condition is met.
+2. Use each delivered capability on real web-development work before moving forward.
+3. Measure before claiming improvement. Working behavior requires evidence such as logs, tests, or before/after results.
+4. End every build step with a public artifact, such as a README, short demo, or write-up on GitHub.
+5. Keep models and tools replaceable; do not hard-depend on one provider.
+6. Follow **free-first, paid-when-justified**. A paid service must solve a demonstrated limitation.
+7. Security checks and permissions must be enforced by deterministic application code, not entrusted to LLM judgment.
+8. Keep the user as final decision-maker for high-impact changes, including production deployment and architectural changes.
+9. Build the foundation before advanced autonomy. Do not add technology merely because it is fashionable.
+10. Preserve working functionality while evolving the architecture.
+
+## 3. Current V1 model decision
+
+**Selected initial model for Step 1: GPT-OSS 120B (`openai/gpt-oss-120b`) through Groq.**
+
+The user has selected GPT-OSS 120B as the initial model candidate after reviewing the existing benchmark evidence and checking Groq account/project configuration. This is the Step 1 model choice, not a permanent commitment to Groq or a claim that the application integration is already tested. The provider-independent `ModelClient` boundary remains required.
+
+| Candidate | Status | Decision |
+|---|---|---|
+| GPT-OSS 120B (`openai/gpt-oss-120b`) — Groq | Selected initial Step 1 model | Operational configuration checked; proceed to privacy check and minimal integration. |
+| Qwen 3.8 27B — Groq | Secondary / revisit later | Preserve benchmark history; reconsider if checks or new evidence justify it. |
+| Gemma 4 31B — Google AI Studio | Deferred; evaluation incomplete | Not a completed benchmark and not formally rejected. |
+
+### Benchmark handling
+
+- Preserve original benchmark JSON/CSV files and manual review notes as historical evidence.
+- Do not overwrite benchmark runs or retroactively change their scores.
+- Treat scores and latency observations as evidence from the tested conditions, not a guarantee of production behavior.
+- Do not restart or expand the benchmark without a specific evidence-based reason.
+- Preserve the existing benchmark results; do not restart the benchmark without new evidence.
+- Groq operational configuration has been checked as recorded in Section 10. Privacy/Data Controls and application-level integration testing remain outstanding.
+
+## 4. Selected technology direction
+
+These are selected technology directions for the project, subject to the staged implementation sequence below.
+
+| Area | Selected direction |
+|---|---|
+| Frontend | Next.js + TypeScript |
+| Backend | Python + FastAPI |
+| Agent orchestration | LangGraph |
+| Database | PostgreSQL + pgvector |
+| Orchestration style | Hybrid: LLM-assisted planning/coordination with deterministic application controls |
+| Model integration | Provider-independent `ModelClient` abstraction |
+| Initial model usage | One shared LLM |
+| Model routing | No per-agent or dynamic model routing in V1 |
+| Initial model access | Hosted model API for the initial implementation |
+| Cost strategy | Free-first; zero recurring inference-spend target where practical |
+
+The technology choices define the intended stack; they do not mean all components must be introduced in Build Step 1. Introduce infrastructure only when the current build step needs it.
+
+## 5. Architecture decisions and boundaries
+
+These are agreed architectural principles. They must not be described as implemented or tested until supported by code and evidence.
+
+### 5.1 Provider-independent ModelClient
+
+Agents and application services should use a project-level `ModelClient` interface rather than depending directly on Groq-specific request code. Start with one configured model and keep the provider boundary replaceable.
+
+The minimal contract should be defined when required for Step 1 integration. Do not over-engineer multi-provider abstractions before there is a working use case.
+
+### 5.2 One shared model in V1
+
+Use one configured LLM for the initial system and all agents introduced in V1. Do not add model routing, per-agent model selection, or multi-model orchestration in V1.
+
+### 5.3 Hybrid orchestration
+
+LLM reasoning may help interpret goals, propose plans, and coordinate work as the relevant build steps are reached. Deterministic application logic must own validation, permissions, risk checks, execution limits, and security-sensitive decisions.
+
+### 5.4 Controlled Tool Gateway
+
+Agents must not gain unrestricted direct access to tools. Tool access is to be mediated by a controlled gateway that validates tool identity, arguments, permissions, and execution policy. The gateway is introduced in Build Step 5, not pulled forward into Step 1 unless a narrowly scoped requirement is demonstrated.
+
+### 5.5 Application Memory versus LangGraph checkpoints
+
+- **Application Memory** stores durable application-level knowledge, user/project context, decisions, lessons, and history.
+- **LangGraph checkpoints** persist graph execution state for workflow continuity and resumption.
+
+They are separate responsibilities. Durable Memory + RAG are built in Step 2; graph checkpointing/runtime concerns are introduced when the relevant orchestration/runtime step requires them.
+
+### 5.6 Agent Registry and Agent Control Plane
+
+Agent definitions and capabilities should ultimately be managed through a controlled registry/control plane rather than scattered hard-coded calls. Build this when the multi-agent stage requires it; do not build a premature control plane for the initial single-model coding partner.
+
+### 5.7 Human approval
+
+Production deployment requires explicit human approval. The system may prepare or recommend deployment, but cannot independently authorize production release. High-impact architecture or self-modification proposals also remain subject to user decision.
+
+### 5.8 Independent Review
+
+The Review Agent introduced in Step 4 must be independent of the user's stored history for its review role and must present the strongest evidence-based counterargument to the proposed change. It should not simply agree with the user or the Coder Agent.
+
+## 6. Authoritative implementation order and progress
+
+The **Build Order Plan is the source of truth for implementation order**. The Capability Roadmap describes the capabilities the project is intended to grow into; its "Build now" labels do not override these gates.
+
+| Build step | Scope | Status |
+|---|---|---|
+| 1 | Personal Coding Partner | **Current — In progress (verification/planning); implementation not started** |
+| 2 | Memory + RAG | Not started |
+| 3 | Evaluation (small version) | Not started |
+| 4 | Coding Agent + independent Review Agent | Not started |
+| 5 | Tool Control Plane + Security | Not started |
+| 6 | Manager + Multi-Agent, Observability, Runtime | Not started |
+| 7 | Advanced/future capabilities, one at a time | Not started |
+
+### Step 1 — Personal Coding Partner (CURRENT)
+
+**Scope**
+- One model.
+- Basic chat for real web-development work.
+- Apply the user's preferences and coding standards.
+- Use the provider-independent model boundary.
+- Keep the implementation small and useful; do not prematurely introduce multi-agent orchestration, a full memory system, advanced evaluation, or unrestricted tools.
+
+**Done when**
+- The user has used it daily for real web-development work for at least 1–2 weeks.
+
+**Required public artifact**
+- README and short demo.
+
+**Current state (26 December 2026)**
+- Step 1 application implementation has not started; the work so far is model selection and provider/account verification.
+- GPT-OSS 120B (`openai/gpt-oss-120b`) through Groq is selected as the initial Step 1 model.
+- Groq organization base limits and Default Project model/limit configuration have been checked; see Section 10.
+- The account dashboard shows successful requests and some HTTP 429 responses during a short burst, plus $0.02 recorded on-demand usage. The specific 429 cause is not yet established.
+- Groq Data Controls / Zero Data Retention configuration has not yet been checked.
+- Next: verify Data Controls, then define only the minimal Step 1 `ModelClient` contract and begin the basic Personal Coding Partner implementation.
+
+### Step 2 — Memory + RAG
+
+**Scope**
+- Store useful project history: projects, architecture decisions, bugs, failed approaches, successful fixes, and lessons.
+- Memories should include importance, relevance, confidence, and provenance.
+- Selective storage, basic consolidation, and contradiction detection.
+- Retrieve relevant knowledge with source/provenance rather than injecting the entire knowledge base into every prompt.
+
+**Done when**
+- The system correctly recalls an old decision or bug from a past project and shows where the memory came from.
+
+**Required public artifact**
+- Demo of recall across two different projects.
+
+### Step 3 — Evaluation (small version)
+
+**Scope**
+- Log each task's completion/correctness, user corrections, cost, and latency.
+- Use evidence to assess whether Steps 1–2 improve the workflow.
+
+**Done when**
+- The user can inspect the logs and judge whether Steps 1–2 improved things.
+
+**Required public artifact**
+- Simple evaluation report.
+
+### Step 4 — Coding Agent + Review Agent
+
+**Scope**
+- Coder Agent writes code.
+- Independent Review Agent challenges the implementation and gives the strongest argument against the proposed decision, with reasons.
+- Review must not be biased toward agreeing with the user's stored history.
+
+**Done when**
+- The Review Agent catches real problems and sometimes disagrees with the user for good reasons.
+
+**Required public artifact**
+- Example where the Review Agent pushed back and was right.
+
+### Step 5 — Tool Control Plane + Security
+
+**Scope**
+- Central tool registry with permissions and risk levels.
+- Permission/risk checks implemented in ordinary deterministic code.
+- Prompt-injection and dangerous-operation guards before GitHub, terminal, database, browser, or other tools are made available to agents.
+- Controlled Tool Gateway.
+
+**Done when**
+- An agent cannot use a tool outside its permissions, proven by tests.
+
+**Required public artifact**
+- Security test results.
+
+### Step 6 — Manager + Multi-Agent, Observability, Runtime
+
+**Scope**
+- AI Manager selects only the agents, workflows, and tools needed for a task; it must not run every agent for every request.
+- Agent Control Plane/registry.
+- Agent Runtime/Harness: execution state, retries, limits, sandboxing, recovery, and audit.
+- Observability for agent execution, tool calls, inputs/outputs, failures, retries, latency, token usage, cost, outcomes, and approvals.
+- LangGraph orchestration and checkpointing as required by the workflows.
+
+**Done when**
+- One request is routed through multiple agents and every step can be traced.
+
+**Required public artifact**
+- Architecture diagram and traced run.
+
+### Step 7 — Advanced and future capabilities
+
+Implement one capability at a time, in this order from the Build Order Plan:
+
+1. Experiment Engine.
+2. Architecture Health Monitor and Architecture Proposals.
+3. Continuous Project Awareness.
+4. Unified Knowledge Graph.
+5. Multi-Agent Negotiation.
+6. Causal Memory.
+7. Long-Horizon Reasoning.
+8. Engineering Judgment Model.
+9. Architecture Simulator / Digital Twin.
+10. Personal Cognitive Model.
+11. Personal AI OS.
+
+Each item must receive its own scope, "Done when" condition, and public artifact before implementation begins. The Personal Cognitive Model is least proven and must not be treated as a near-term commitment.
+
+## 7. Capability Roadmap alignment
+
+The following mapping connects the Roadmap to the ordered Build Plan. It is a sequencing guide, not permission to skip steps.
+
+| Roadmap capability | Build-plan placement / treatment |
+|---|---|
+| AI Manager | Step 6; do not build the full manager in Step 1 |
+| Memory | Step 2 |
+| RAG | Step 2 |
+| Multi-Agent System | Step 6, after the single-agent/coding foundations |
+| Security Agent | Security capability in Step 5 and later multi-agent integration; deterministic security controls are mandatory |
+| Agent Control Plane | Step 6 |
+| Tool Control Plane | Step 5 |
+| Agent Runtime / Harness | Step 6 |
+| Evaluation | Step 3 initially; expand as later capabilities are added |
+| Observability | Step 6; collect only the minimal logs needed for earlier steps and Step 3 evaluation |
+| Experiment Engine | Step 7.1 |
+| Architecture Proposals | Basic proposal capability in Step 7.2; advanced evolution later |
+| Architecture Health Monitor | Basic monitor in Step 7.2; advanced evolution later |
+| Continuous Project Awareness | Step 7.3 |
+| Multi-Agent Negotiation | Step 7.5 |
+| Unified World / Personal / Project Knowledge Graph | Foundation when justified by Step 2 memory/RAG; expanded capability in Step 7.4 |
+| Personal Cognitive Model | Step 7.10, future and least proven |
+| Causal Memory | Step 7.6 |
+| Architecture Simulator / Digital Twin | Step 7.9 |
+| Long-Horizon Reasoning | Step 7.7 |
+| Engineering Judgment Model | Step 7.8 |
+| Personal AI OS | Step 7.11, ultimate direction |
+
+### Important sequencing interpretation
+
+The Roadmap's "Build now" means the capability belongs in the planned system, not that every capability must be implemented immediately. The Build Order Plan deliberately stages foundational value and validation first. For example, the Roadmap includes AI Manager and multi-agent capabilities, but the Build Plan first requires a daily-use Personal Coding Partner, then Memory + RAG, then Evaluation, then Coding/Review, then deterministic Tool Security, and only then the full Manager/Multi-Agent/Runtime stage.
+
+Do not expand Step 1 into the full target architecture.
+
+## 8. Industry problems the build sequence is intended to address
+
+Retain the Build Order Plan's problem-to-step mapping:
+
+| Problem | Planned response |
+|---|---|
+| Hallucination | Step 3 Evaluation, Step 4 independent Review Agent, and Step 2 RAG provenance |
+| No real long-term memory | Step 2 Memory + RAG |
+| Errors compounding in long tasks | Step 6 Runtime retries, limits, and recovery, supported by Step 3 evaluation |
+| Sycophancy / simply agreeing with the user | Step 4 independent Review Agent that argues the opposite side |
+| Weak reasoning on new problems | Not solved by this project alone; depends on the underlying model |
+| Prompt injection | Step 5 Tool Control Plane and deterministic security permissions |
+
+Known limitation: a system that learns from the user's history could also repeat the user's mistakes. The independent Review Agent is intended to counter this.
+
+## 9. Cost strategy
+
+Follow **FREE-FIRST, PAID-WHEN-JUSTIFIED**.
+
+Prefer free/open-source/local components where practical, including PostgreSQL/pgvector, open-source agent tooling, MCP, Docker, OpenTelemetry, Git, GitHub Free where sufficient, and self-built evaluation/memory/security policies where appropriate.
+
+Free tiers and quotas (including Groq and hosting/database providers) must be verified rather than assumed. A paid provider is acceptable only when it solves a demonstrated limitation. Keep providers and tools replaceable.
+
+## 10. Current pending decisions and verification
+
+### Step 1 — model/provider verification status
+**Verified from the user's Groq dashboard transcription:**
+- The Default Project allows `openai/gpt-oss-120b` and no other model is currently allowed.
+- The Default Project has no custom rate-limit overrides and inherits the organization base limits.
+- GPT-OSS 120B organization limits: 10 requests/minute, 100 requests/day, 8,000 tokens/minute, and 200,000 tokens/day.
+- The dashboard recorded successful HTTP 200 responses and HTTP 429 responses during a short burst of activity.
+- The usage/cost dashboard recorded $0.02 for `openai/gpt-oss-120b - on_demand` on 24 December 2026 UTC. This is recorded usage cost; it does not by itself establish whether a payment has been collected.
+- The dashboard's aggregate chart thresholds (approximately 300 requests and 240K tokens, as transcribed by the user) must not be mistaken for the actual model limits shown on Organization Limits.
+- The precise cause of the 429 responses is unknown. Potential causes include a per-minute request/token limit or another applicable provider constraint; do not claim a specific cause without the response details.
+- The Project Limits page confirms that only GPT-OSS 120B is allowed and that there are no project-specific rate-limit overrides.
+
+**Still pending:**
+- Review Groq Data Controls and verify the current Zero Data Retention setting before sending private project/code data.
+- Verify practical latency/reliability during the actual Step 1 integration; dashboard activity alone is not an integration test.
+- Define the minimal `ModelClient` contract, configuration, timeout, and bounded 429 retry/backoff behavior when implementing Step 1.
+
+**Decision:** Keep GPT-OSS 120B as the initial Step 1 model. The observed 429 responses are a client-side resilience/rate-pacing concern, not sufficient evidence to reject the model. Do not switch to Qwen or restart benchmarking without new evidence.
+
+### To define only when the relevant build step approaches
+- Minimal `ModelClient` request/response contract, errors, timeout/retry policy, and configuration for Step 1.
+- Memory schema, write/retrieval policy, retention, provenance, consolidation, and contradiction handling for Step 2.
+- Evaluation event schema and report for Step 3.
+- Coder/Review agent contracts for Step 4.
+- Tool Gateway API, permission model, argument validation, audit logging, and approval flow for Step 5.
+- Agent registry/control-plane contracts, manager routing, runtime, checkpoint lifecycle, and observability design for Step 6.
+- Individual scope, acceptance criteria, and artifact for each Step 7 capability.
+
+Do not prematurely finalize all later-step implementation details. Define them when evidence and the active step require them.
+
+## 11. Explicit non-goals for the current step
+
+Until Step 1 is complete, do not:
+- build the full AI Manager;
+- build the multi-agent system or agent registry/control plane;
+- implement the complete Tool Control Plane or broad tool access;
+- build the durable Memory + RAG subsystem;
+- build advanced evaluation or observability platforms;
+- implement autonomous self-improvement, architecture simulation, or Personal AI OS capabilities;
+- introduce model routing or multiple model choices per agent;
+- add infrastructure without a current-step need.
+
+A narrow technical prerequisite is allowed only when it is necessary to complete Step 1 and does not silently expand its scope.
+
+## 12. Current progress tracker
+
+| Step | Status | Notes |
+|---|---|---|
+| 1. Personal Coding Partner | **In progress — current step** | GPT-OSS 120B selected; organization/project limits checked; Data Controls pending; application implementation not started. |
+| 2. Memory + RAG | Not started | Wait for Step 1 completion. |
+| 3. Evaluation (small) | Not started | Wait for Step 2 completion. |
+| 4. Coding + Review Agent | Not started | Wait for Step 3 completion. |
+| 5. Tool Control Plane + Security | Not started | Wait for Step 4 completion. |
+| 6. Manager + Multi-Agent + Runtime | Not started | Wait for Step 5 completion. |
+| 7. Advanced / Future | Not started | One capability at a time after Step 6. |
+
+**Current step:** Step 1 — Personal Coding Partner.  
+**Last session summary (26 December 2026):** Aligned this record with the Capability Roadmap and Build Order Plan. Selected GPT-OSS 120B (`openai/gpt-oss-120b`) on Groq for initial Step 1 use. Confirmed organization limits (10 RPM, 100 RPD, 8K TPM, 200K TPD), Default Project's allowed-model list (GPT-OSS 120B only), and inheritance of organization limits with no project overrides. Dashboard transcription shows HTTP 200 and 429 responses during a short burst and $0.02 recorded on-demand usage on 24 December UTC. The cause of 429 remains unknown. Data Controls/ZDR and application integration remain unverified.  
+**Next action:** Check Groq Data Controls/ZDR. Then define the minimal Step 1 `ModelClient` contract and start implementation. Do not start Step 2 or introduce later-step infrastructure.
+
+## 13. Decision/change history
+
+- **24 Dec 2026:** Initial architecture and model-evaluation baseline established; Qwen 3.8 27B was a provisional front-runner while evaluation continued.
+- **25 Dec 2026:** GPT-OSS 120B on Groq became the current V1 model candidate; Qwen 3.8 27B retained as secondary; Gemma 4 31B deferred due to incomplete evaluation. Existing architecture direction was preserved.
+- **26 Dec 2026:** Consolidated architecture decisions, provisional model status, pending checks, and implementation status.
+- **26 Dec 2026:** Aligned this record with the Capability Roadmap and Build Order Plan. Clarified that the Build Order Plan governs implementation sequence; mapped roadmap capabilities to build steps and documented explicit Step 1 non-goals.
+- **26 Dec 2026:** Selected GPT-OSS 120B on Groq as the initial Step 1 model after reviewing account evidence. Recorded organization limits (10 RPM, 100 RPD, 8K TPM, 200K TPD), Default Project's GPT-OSS-only model allowlist, and inherited limits with no project overrides. Added dashboard observations: HTTP 200 and 429 activity and $0.02 on-demand usage on 24 Dec UTC. Kept the 429 cause unresolved and recorded Groq Data Controls/ZDR as pending. Step 1 verification/planning is in progress; application implementation has not started.
+
+## 14. Final operating rule
+
+**Build the right system in the right order.** The vision defines what the Brain may eventually become; the roadmap defines the capabilities; the build plan controls the sequence; and this record prevents decisions, scope, and progress from drifting. No step is complete without its stated evidence and public artifact. The user remains the final decision-maker.
