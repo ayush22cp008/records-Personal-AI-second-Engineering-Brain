@@ -61,7 +61,7 @@ The user has selected GPT-OSS 120B as the initial model candidate after reviewin
 - Treat scores and latency observations as evidence from the tested conditions, not a guarantee of production behavior.
 - Do not restart or expand the benchmark without a specific evidence-based reason.
 - Preserve the existing benchmark results; do not restart the benchmark without new evidence.
-- Groq operational configuration has been checked as recorded in Section 10. Privacy/Data Controls and application-level integration testing remain outstanding.
+- Groq operational configuration has been checked as recorded in Section 10. Groq Data Controls / Zero Data Retention was subsequently verified on 2026-12-26, and the M2 application-level integration was implemented, tested, accepted, and merged on 2026-12-27. See Sections 15–16 and the M2 implementation report.
 
 ## 4. Selected technology direction
 
@@ -318,9 +318,9 @@ Free tiers and quotas (including Groq and hosting/database providers) must be ve
 - The Project Limits page confirms that only GPT-OSS 120B is allowed and that there are no project-specific rate-limit overrides.
 
 **Still pending:**
-- Review Groq Data Controls and verify the current Zero Data Retention setting before sending private project/code data.
-- Verify practical latency/reliability during the actual Step 1 integration; dashboard activity alone is not an integration test.
-- Define the minimal `ModelClient` contract, configuration, timeout, and bounded 429 retry/backoff behavior when implementing Step 1.
+- Groq Data Controls / Zero Data Retention was verified on 2026-12-26; see the project status record.
+- M2 implemented the provider-independent `ModelClient`, Groq adapter, configuration, bounded timeout/retry behavior, and development-only integration route. Ayush reported 48 passing tests (one non-blocking warning) and a successful real Groq HTTP 200 request; M2 was accepted and merged on 2026-12-27.
+- Step 1's remaining completion gate is real daily use for 1–2 weeks on web-development work plus the required public README/demo artifact.
 
 **Decision:** Keep GPT-OSS 120B as the initial Step 1 model. The observed 429 responses are a client-side resilience/rate-pacing concern, not sufficient evidence to reject the model. Do not switch to Qwen or restart benchmarking without new evidence.
 
@@ -353,7 +353,7 @@ A narrow technical prerequisite is allowed only when it is necessary to complete
 
 | Step | Status | Notes |
 |---|---|---|
-| 1. Personal Coding Partner | **In progress — current step** | GPT-OSS 120B selected; organization/project limits checked; Data Controls pending; application implementation not started. |
+| 1. Personal Coding Partner | **In progress — current step** | M1 and M2 accepted; M2 merged into `main`. Remaining: 1–2 weeks of daily real web-development use and public README/demo artifact. |
 | 2. Memory + RAG | Not started | Wait for Step 1 completion. |
 | 3. Evaluation (small) | Not started | Wait for Step 2 completion. |
 | 4. Coding + Review Agent | Not started | Wait for Step 3 completion. |
@@ -394,3 +394,22 @@ Ayush explicitly accepted M2 in Chat 2 on 2026-12-27 after the real local Groq i
 **Scope boundary:** M2 acceptance closes only M2. Overall Step 1 remains in progress until its daily-use requirement (1–2 weeks of real web-development work) and public artifact are satisfied. No merge, deployment, or M3 implementation is authorized by this acceptance; M3 requires separate explicit approval.
 
 **Next authorized action:** Review the next build-order milestone and prepare its scope/approval. Do not begin M3 implementation until Ayush explicitly approves it.
+
+
+## 16. M2 merge verification — 27 December 2026
+
+Ayush merged the already accepted M2 feature branch into the source repository's `main` branch through GitHub PR #1:
+
+- **PR:** https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/1
+- **Title:** M2: ModelClient and Groq Integration
+- **State:** closed and merged.
+- **Base branch:** `main` (pre-merge SHA `33e169a948d0f9795b349e95b4824f20562c3bfb`).
+- **Head branch:** `feat/m2-modelclient-groq` (head SHA `64e200f0abeb9368ec6157de39e75a1477b151a0`).
+- **Merge commit:** `16d537d48ff1f7b8b7c4e62734b120914874b994`.
+- **Scope:** 7 commits, 18 changed files, 1,326 additions, 10 deletions.
+
+Post-merge comparison showed `main` ahead of the feature branch by one commit and not behind it. Direct GitHub fetch from `main` confirmed the M2 Groq adapter and development-only model-check route are present. No GitHub Actions workflow runs were returned for the merge commit; therefore, no post-merge CI success is claimed. The local 48-test result and real Groq HTTP 200 remain Ayush-reported evidence from before merge.
+
+**Current state:** M1 accepted/closed; M2 accepted/closed/merged; overall Step 1 still in progress. The remaining Step 1 gates are 1–2 weeks of daily use on real web-development work and the public README/demo artifact.
+
+**Authorization boundary:** The M2 merge does not authorize deployment or M3 implementation. Before M3, prepare and review its scope/plan and obtain Ayush's explicit approval. Do not begin M3 implementation before that approval.
