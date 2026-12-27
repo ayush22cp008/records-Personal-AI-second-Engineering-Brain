@@ -21,17 +21,15 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 ## Active
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
-- Milestone 2 — ModelClient and Groq Integration: **APPROVED FOR IMPLEMENTATION** by Ayush on 2026-12-27. Implementation is authorized within the finalized Option A scope; work has not yet been evidenced as started or completed.
+- Milestone 2 — ModelClient and Groq Integration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Acceptance record: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`.
 
 ## Next
-1. Begin M2 implementation through Antigravity using the finalized M2 proposal and the approved implementation boundary.
-2. Record implementation commits, automated test results, and manual verification evidence as they become available.
-3. Ayush performs the real local Groq verification and reviews all M2 acceptance evidence before deciding whether to accept M2.
-4. Do not begin M3 without separate approval.
+1. M2 is closed. Keep its implementation report and acceptance record as the evidence trail.
+2. Do not merge the M2 feature branch, deploy, or begin M3 without separate explicit authorization and approval.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
-- Ayush: manual frontend/browser and backend health checks; npm audit investigation; targeted PostCSS override and lockfile update; post-fix install/tree/audit/build checks; security-fix commit and push; explicit Milestone 1 acceptance.
+- Ayush: explicit M2 acceptance on 2026-12-27; manual real Groq request and 48-test suite result; manual frontend/browser and backend health checks; npm audit investigation; targeted PostCSS override and lockfile update; post-fix install/tree/audit/build checks; security-fix commit and push; explicit Milestone 1 acceptance.
 - ChatGPT: milestone task preparation, report/source review, endpoint explanation, dependency-fix diagnosis and guidance, diff review, remote GitHub verification, and records maintenance.
 - User-reported local command results are attributed to Ayush; ChatGPT did not execute those commands on the user's machine.
 - See the consolidated implementation report, test result, source tracking, and approval record for detailed evidence.
