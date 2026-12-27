@@ -318,3 +318,19 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Store timestamps consistently in UTC.
 - **Conversation titles:** Initially derive a conversation title from the first user message, avoiding a separate model API call solely for title generation. Manual conversation renaming is an approved later capability, not a requirement to implement title editing in the initial schema unless the detailed Step 1 specification includes it.
 - **Guardrail / pending specification:** Exact UUID generation strategy, column types and lengths, timestamp defaults, index definitions, title truncation/normalization rules, and the point at which the initial title is assigned must be specified in the schema/API design and tested. The role constraint must be enforced consistently; the final choice between a PostgreSQL enum, check constraint, or another suitable mechanism remains a technical detail.
+
+
+### STEP1-024 — Versioned Alembic migrations and controlled application
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; database schema lifecycle
+- **Decision:** Manage database schema changes through versioned Alembic migrations stored in Git.
+- **Expected workflow:**
+  - Create a migration for each intentional schema change.
+  - Review migration contents before applying them.
+  - Apply migrations explicitly during local development.
+  - Apply pending migrations as a controlled deployment step before the hosted application serves traffic.
+  - Do not automatically recreate, reset, or drop the database when the application starts.
+  - Preserve migration history in source control so schema evolution is traceable and repeatable.
+- **Rationale:** Versioned migrations make schema changes reviewable and help preserve existing application data as the database evolves.
+- **Guardrails / pending specification:** Migration naming, upgrade/downgrade policy, production backup and rollback procedures, and deployment orchestration remain to be defined. A downgrade script must not be assumed to safely reverse a data-destructive migration; production recovery may require a forward fix or backup restore.
