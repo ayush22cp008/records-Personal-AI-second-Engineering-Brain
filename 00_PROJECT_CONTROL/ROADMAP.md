@@ -62,7 +62,87 @@ For each milestone, track:
 - M1 — Foundation and Configuration: **accepted and closed** on 2026-12-27. Its approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone1_FoundationAndConfiguration.md`.
 - M2–M5: planning estimates and milestone outlines are **accepted for roadmap planning**, but each remains proposed and not authorized for implementation.
 - Step 1 overall remains in progress.
-- **Next action:** prepare the detailed M2 scope, task breakdown, and acceptance criteria for Ayush's review and explicit approval before implementation.
+- **Next action:** Ayush reviews the finalized M2 proposal below and explicitly approves or requests changes before any implementation.
+
+### M2 detailed proposal — ModelClient and Groq integration
+
+**Proposal status:** Finalized for review; awaiting Ayush's explicit implementation approval.
+
+**Selected sequencing decision:** Ayush selected Option A: use a temporary, stateless, local-only integration route or equivalent local test harness to verify the complete ModelClient → Groq adapter → Groq API path before PostgreSQL is introduced. This temporary path is not the final persistent chat API and must not be treated as production-ready. M3 will implement the durable chat lifecycle and align it with the approved persistence, idempotency, and recovery decisions.
+
+#### Objective and boundary
+
+Demonstrate that the existing FastAPI backend can accept one user message, build a minimal single-turn prompt, call the approved Groq model through a provider-independent interface, normalize the result, and return a safe response.
+
+M2 is a stateless model-integration milestone. It does not persist messages or conversations. The final `POST /api/v1/chat` workflow must follow the approved persistence-first lifecycle and is therefore completed with the PostgreSQL work in M3, not by exposing the temporary M2 route as the final chat contract.
+
+#### Included deliverables
+
+1. Provider-independent `ModelClient` contract using application-owned request/response types; application services must not depend on Groq SDK-specific types.
+2. One Groq adapter for the approved initial model `openai/gpt-oss-120b`. Keep provider-specific SDK calls, request mapping, response mapping, and provider error interpretation inside the adapter.
+3. A small model/chat service that calls the interface and constructs a minimal single-turn prompt with clear system/user role separation. Centralize prompt construction; do not add conversation-history retrieval or automatic summarization in M2.
+4. A temporary local-only FastAPI integration route or equivalent test harness. If implemented as a route, use an explicitly development-scoped path such as `/api/v1/dev/model-check`, disable it outside local development, and document that it is temporary. It must not be presented as the final `POST /api/v1/chat` API.
+5. Backend configuration for API key, model ID, reasoning effort, output limit, and request timeout. Initial output-token limit remains 2048 unless the approved model configuration requires a documented adjustment.
+6. Adapter-owned bounded retry behaviour with SDK automatic retries disabled.
+7. Normalized success and failure handling, including empty and truncated/incomplete model output.
+8. Automated tests with mocked provider responses and local manual verification using a real Groq request.
+
+#### Approved reliability rules to implement
+
+- At most two automatic retries after the initial attempt for eligible transient provider failures.
+- Respect provider `Retry-After`; if the required wait exceeds 30 seconds, stop automatic retrying and return a clear failure.
+- Do not automatically retry authentication failures or invalid requests.
+- Handle timeouts explicitly; do not claim exactly-once provider execution where timeout ambiguity makes that impossible.
+- Detect empty and truncated/incomplete output and do not silently report it as a complete answer.
+- Keep provider SDK automatic retries disabled; the adapter owns retry policy.
+- Exact retryable status/error mapping, backoff/jitter, timeout value, and normalized error codes must be specified in the M2 technical design before implementation. Do not invent these values during coding.
+
+#### Configuration and security requirements
+
+- Groq credentials remain backend-only and must never be exposed through frontend configuration, browser responses, logs, or committed files.
+- Read configuration through the existing backend settings/environment pattern; validate required values at startup or before use with a safe diagnostic.
+- Do not log API keys or full private prompts/responses.
+- Preserve the already verified Groq Zero Data Retention settings; M2 does not change provider data-control settings.
+- Keep the integration provider-independent so a future provider can implement the same contract, but do not add a second provider, model routing, or per-agent model selection.
+
+#### Explicit exclusions
+
+PostgreSQL, SQLAlchemy, Alembic, durable conversations/messages, final persistence-aware `POST /api/v1/chat`, idempotency storage, message retry endpoint, frontend chat UI, conversation history, cross-chat memory, embeddings, RAG, LangChain/LangGraph, agents, tools, streaming/WebSockets, authentication, multi-user support, deployment, and autonomous repository/terminal actions are outside M2.
+
+#### Task breakdown and ownership
+
+| Task | Work item | Owner | Completion evidence |
+|---|---|---|---|
+| M2-T1 | Inspect current backend structure and confirm configuration/testing conventions; record any required design adjustment before coding | ChatGPT plans; Ayush reviews | Reviewed task plan |
+| M2-T2 | Define application-owned model request/response types and the provider-independent `ModelClient` contract | Antigravity executes after approval; ChatGPT reviews | Code review and unit tests |
+| M2-T3 | Implement Groq adapter for the approved model and controlled configuration | Antigravity executes after approval | Mocked adapter tests; configuration tests |
+| M2-T4 | Implement centralized minimal single-turn prompt construction and model service | Antigravity executes after approval | Service tests and prompt-boundary review |
+| M2-T5 | Add the temporary local-only integration route or equivalent test harness, clearly separated from the final persistent chat API | Antigravity executes after approval | Local-only guard test and route/harness test |
+| M2-T6 | Implement bounded retries, timeout/error normalization, and empty/truncated response handling | Antigravity executes after approval; ChatGPT reviews | Mocked failure/retry tests |
+| M2-T7 | Run automated tests and one real local Groq request; inspect logs/configuration for secret exposure | Ayush verifies; ChatGPT reviews evidence | Test output, manual result, relevant commit SHA |
+
+#### Acceptance criteria
+
+| ID | Required result | Acceptance evidence |
+|---|---|---|
+| M2-AC1 | A provider-independent `ModelClient` exists with application-owned types | Code review confirms no Groq SDK types leak into service/API layers |
+| M2-AC2 | The Groq adapter uses the approved `openai/gpt-oss-120b` model and configured reasoning/output settings | Adapter/configuration tests and inspected effective settings |
+| M2-AC3 | A single user message can pass through service → interface → adapter → Groq and return a normalized answer | Successful local real-provider request through the temporary local-only route/harness |
+| M2-AC4 | Temporary integration surface is clearly development-only and cannot be enabled in non-development environments | Automated guard test and configuration review |
+| M2-AC5 | SDK automatic retries are disabled and adapter retry limit is at most two retries after the initial attempt | Mocked call-count tests |
+| M2-AC6 | Eligible transient errors and rate limits follow approved retry/Retry-After rules; authentication and invalid-request errors are not retried | Mocked classification, wait-threshold, and call-count tests |
+| M2-AC7 | Timeout, empty output, and truncated/incomplete output are handled explicitly | Mocked provider response tests |
+| M2-AC8 | Client-facing errors are normalized and do not expose stack traces, credentials, or raw sensitive provider details | API/harness tests and response inspection |
+| M2-AC9 | Existing `GET /api/v1/health` continues to work and existing M1 checks remain passing | Regression test/manual health check |
+| M2-AC10 | No database, persistence, frontend chat UI, memory, RAG, agent, streaming, or deployment scope has been introduced | Scope/code review |
+| M2-AC11 | Automated tests pass and Ayush completes a real local request and reviews the evidence | Test results, manual verification record, and source commit SHA |
+
+#### Completion and approval gates
+
+- All acceptance criteria must have recorded evidence; tests must not be marked passed without execution.
+- Ayush performs the real local request and manual verification and makes the final M2 acceptance decision.
+- M2 completion does not automatically authorize M3.
+- This proposal and the selection of Option A authorize planning only. They do not authorize source-code edits, dependency installation, Antigravity execution, provider-setting changes, or deployment.
 
 ## Planning and change-control notes
 
