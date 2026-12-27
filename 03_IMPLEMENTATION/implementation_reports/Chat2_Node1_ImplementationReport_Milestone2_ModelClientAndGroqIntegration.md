@@ -10,38 +10,70 @@
 **Approval Reference:** `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone2_ModelClientAndGroqIntegration.md`
 **Plan Reference:** `03_IMPLEMENTATION/plans/Chat2_Node1_M2_ImplementationPlan_ModelClientGroq.md`
 **Source Branch:** `feat/m2-modelclient-groq` (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq)
-**Initial M2 Commit SHA:** `86a441cd4a4899f3776cf9a53f623ae16bcfefb5`
-**Previous Review Commit SHA:** `d7fff04be1886254b1c5c7fee7651c873adac3ab`
-**Latest Corrected Commit SHA:** `3b3c2127f39135ee80276febabbbefb9f564edf2`
+**Commit History:** `86a441c` -> `d7fff04` -> `3b3c212` -> `e2d08285fcc4298733000697f3f635f4e7607fe3`
 **Status:** READY FOR REVIEW & AYUSH MANUAL VERIFICATION (not marked accepted)
 
-## 1. Latest Fix Applied (commit `3b3c212`)
+## 1. Groq SDK Version & Parameter Support
 
-1. **5xx `APIStatusError` `Retry-After` handling** (`backend/app/llm/groq_adapter.py`): applied the same numeric/HTTP-date `_parse_retry_after_seconds` parsing and 30-second ceiling used for `RateLimitError`. If `Retry-After > 30` seconds, retries stop immediately and a safe normalized `ModelError(TRANSIENT_FAILURE, retryable=False)` is raised.
-2. **Non-finite config validation** (`backend/app/config.py`): added `math.isfinite` checks to reject `nan` / `inf` for `MODEL_TIMEOUT_SECONDS` and `MODEL_RETRY_AFTER_CAP_SECONDS` with `ValueError`.
-3. **Focused tests added:** `test_5xx_respects_retry_after_under_cap`, `test_5xx_retry_after_over_cap_stops_immediately`, and parametrized `nan`/`inf` cases in `tests/test_config.py`.
+- **Installed Groq SDK:** `groq==0.37.1` (declared `groq>=0.18,<1.0` in `backend/requirements.txt`).
+- **Selected model:** `openai/gpt-oss-120b` (only approved shared model; no routing or second provider).
+- **Supported request parameters used:** `groq 0.37.1` supports `chat.completions.create(..., model=..., messages=..., max_completion_tokens=..., reasoning_effort=..., timeout=...)` for `openai/gpt-oss-120b`. Deprecated `max_tokens` is not used.
+- **SDK retries disabled:** `groq.Groq(..., max_retries=0)` so all retry decisions remain strictly adapter-owned.
 
-## 2. Automated Tests Executed & Actual Results
+## 2. Total Request Duration Bound
+
+- **Configuration:** `MODEL_MAX_TOTAL_DURATION_SECONDS` (default `90.0` seconds, validated as finite and `0 < value <= 120.0` in `Settings.__post_init__`).
+- **Adapter hard ceiling:** `MAX_TOTAL_DURATION_CEILING_SECONDS = 120.0` (cannot be bypassed by config or request overrides).
+- **Enforcement** (`backend/app/llm/groq_adapter.py`):
+  - Computes `deadline = monotonic_fn() + min(max(0.0, request.max_total_duration_seconds), 120.0)`.
+  - Before each attempt, checks `remaining = deadline - monotonic_fn()`; if `remaining <= 0`, raises `ModelError(TIMEOUT, retryable=True, status_code=504)`.
+  - Clamps each attempt's SDK timeout to `min(request.timeout_seconds, remaining)`.
+  - Before any retry sleep, `_sleep_within_budget` checks `wait_seconds >= remaining`; if true, stops retrying without sleeping and raises `TIMEOUT` (504).
+
+## 3. Retry Policy, Backoff/Jitter, and Error Mapping
+
+- **Maximum retries:** `2` retries after initial attempt (3 total attempts max).
+- **Backoff & jitter:** `0.5 * (2 ** attempt_index) + random.uniform(0.0, 0.25)` seconds (attempt 0: `0.5–0.75s`, attempt 1: `1.0–1.25s`).
+- **`Retry-After`:** parsed as numeric seconds or HTTP-date (`email.utils.parsedate_to_datetime`) on both `RateLimitError` (429) and 5xx `APIStatusError`. If `Retry-After > 30s`, retrying stops immediately.
+
+| Provider Condition | Retryable? | Normalized `ModelErrorCode` | HTTP Status |
+|---|---|---|---|
+| Missing `GROQ_API_KEY` | No | `CONFIGURATION_ERROR` | 500 |
+| `AuthenticationError` (401), `PermissionDeniedError` (403) | No | `AUTH_ERROR` | 401 / 403 |
+| `BadRequestError` (400), `NotFoundError` (404), `UnprocessableEntityError` (422) | No | `INVALID_REQUEST` | 400 / 404 / 422 |
+| `RateLimitError` (429) with `Retry-After > 30s` | No | `RATE_LIMITED` | 429 |
+| `RateLimitError` (429) exhausted | Yes | `RATE_LIMITED` | 429 |
+| `APITimeoutError` or total-duration exceeded | Yes | `TIMEOUT` | 504 |
+| `APIConnectionError` exhausted | Yes | `TRANSIENT_FAILURE` | 503 |
+| 5xx `APIStatusError` with `Retry-After > 30s` | No | `TRANSIENT_FAILURE` | 5xx |
+| 5xx `APIStatusError` exhausted | Yes | `TRANSIENT_FAILURE` | 5xx |
+| Empty choices / blank content | No | `EMPTY_OUTPUT` | 502 |
+| `finish_reason == "length"` | No | `TRUNCATED_OUTPUT` | 502 |
+| Other provider / unexpected error | No | `PROVIDER_ERROR` | 502 / status |
+
+All client-facing error messages are sanitized (no API keys, stack traces, or raw provider payloads).
+
+## 4. Automated Tests Executed & Actual Results
 
 Command executed in `backend/.venv`:
 ``powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ``
-Result: **`40 passed, 1 warning in 0.65s`** (exit code `0`).
+Result: **`47 passed, 1 warning in 0.70s`** (exit code `0`).
 
 Breakdown:
-- `tests/test_config.py` (12 tests)
-- `tests/test_dev_route.py` (6 tests)
-- `tests/test_groq_adapter.py` (17 tests)
-- `tests/test_health.py` (1 test)
-- `tests/test_prompts_service.py` (4 tests)
+- `tests/test_config.py` (16 tests): defaults (`openai/gpt-oss-120b`, `2048`, `medium`, `90.0`, `2`, `30.0`, `30.0`) + rejection of invalid/non-finite/over-ceiling values.
+- `tests/test_dev_route.py` (6 tests): `POST /api/v1/dev/model-check` disabled (404) outside `APP_ENV=development`; enabled in development; safe `ModelError` mapping.
+- `tests/test_groq_adapter.py` (20 tests): success+usage, `max_completion_tokens` (no `max_tokens`), `reasoning_effort`, empty/truncated output, transient 500 retry, `Retry-After` numeric & HTTP-date on 429 and 5xx, `Retry-After > 30s` immediate stop, total-duration stop before sleep, per-attempt timeout clamping, connection/rate-limit/timeout exhaustion, 401/403/400/404/422 no-retry + no secret leak.
+- `tests/test_health.py` (1 test): `GET /api/v1/health` returns HTTP 200 `{"status":"ok"}`.
+- `tests/test_prompts_service.py` (4 tests): role separation, empty message rejection, approved model/config/`reasoning_effort` propagation, normalized `INVALID_REQUEST`.
 
 Non-blocking warning: `StarletteDeprecationWarning` from `fastapi.testclient` regarding `httpx` vs `httpx2`.
 
-## 3. Repository References
+## 5. Repository References
 
 - **Source branch:** https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq
-- **Latest source commit:** `3b3c2127f39135ee80276febabbbefb9f564edf2`
+- **Latest source commit:** `e2d08285fcc4298733000697f3f635f4e7607fe3`
 - **Records repository:** https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain (`main`)
 
 **Do not merge, deploy, start M3, or mark M2 accepted. Pending Ayush review and real local Groq verification.**
