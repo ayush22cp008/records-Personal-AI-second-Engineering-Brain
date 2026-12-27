@@ -15,7 +15,10 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - ChatGPT reviewed the source changes and verified both commits, the package override, and PostCSS 8.5.35 in the remote lockfile.
 - Consolidated implementation, test evidence, attribution, and limitations in the Chat 2 Node 1 records.
 - **Ayush explicitly accepted Milestone 1 on 2026-12-27.** The approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone1_FoundationAndConfiguration.md`; the milestone is closed.
-- Step 1 remains in progress overall because its broader daily-use completion gate has not yet been demonstrated. Milestone 2 is not yet defined/approved and has not started.
+- Step 1 remains in progress overall because its broader daily-use completion gate has not yet been demonstrated.
+- Finalized the M2 proposal using Ayush's selected Option A: temporary stateless local integration route/test harness, separate from the final persistence-aware chat API.
+- **Ayush explicitly approved M2 implementation on 2026-12-27.** Approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone2_ModelClientAndGroqIntegration.md`.
+- M2 is authorized but implementation/test evidence is pending; M3 remains not started and not authorized.
 
 ## 2026-12-26
 
