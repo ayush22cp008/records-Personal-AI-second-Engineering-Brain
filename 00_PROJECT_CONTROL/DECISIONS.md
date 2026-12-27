@@ -444,3 +444,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - `DELETE /api/v1/conversations/{id}`
 - **Rationale:** An explicit version prefix provides a controlled path for future API contract changes while keeping the initial API straightforward.
 - **Guardrail:** This approves the initial version prefix and illustrative route names, not the complete API contract. Exact endpoint semantics, schemas, status codes, authentication, and compatibility policy remain to be specified and tested.
+
+
+### STEP1-033 — React built-in state management for the initial frontend
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; Next.js frontend state management
+- **Decision:** Use React's built-in state management primitives, including `useState`, `useReducer`, and Context where appropriate, for the initial chat application.
+- **State areas:** Current conversation, conversation list, displayed messages, loading/submission state, retry state, and API error state.
+- **Rationale:** The initial application does not yet justify adding a separate state-management dependency. Built-in primitives keep the initial frontend simpler and easier to maintain.
+- **Guardrail:** Choose the appropriate primitive based on actual state ownership and update complexity. Avoid placing all application state in one global Context. Reconsider a dedicated library only if demonstrated complexity or requirements justify it; no Redux or Zustand dependency is approved for the initial implementation.
