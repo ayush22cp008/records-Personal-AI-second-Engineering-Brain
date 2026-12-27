@@ -62,7 +62,7 @@ For each milestone, track:
 - M1 — Foundation and Configuration: **accepted and closed** on 2026-12-27. Its approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone1_FoundationAndConfiguration.md`.
 - M2: **approved for implementation** by Ayush on 2026-12-27; implementation evidence is pending. M3–M5 remain proposed and are not authorized for implementation.
 - Step 1 overall remains in progress.
-- **Next action:** Ayush reviews the finalized M2 proposal below and explicitly approves or requests changes before any implementation.
+- **Next action:** Start the approved M2 implementation through Antigravity using `03_IMPLEMENTATION/plans/Chat2_Node1_M2_ImplementationPlan_ModelClientGroq.md`; record implementation commits and test evidence. Ayush performs the real local Groq verification and final M2 acceptance. M3 remains unauthorized until separately approved.
 
 ### M2 detailed proposal — ModelClient and Groq integration
 
