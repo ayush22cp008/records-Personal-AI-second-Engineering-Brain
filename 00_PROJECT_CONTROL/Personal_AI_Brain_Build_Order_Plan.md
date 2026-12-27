@@ -100,7 +100,7 @@ Each item here gets its own "Done when" and artifact, written before starting it
 
 | Step | Status | Notes |
 |---|---|---|
-| 1. Personal Coding Partner | Not started / In progress / Done | |
+| 1. Personal Coding Partner | In progress | Milestone 1 foundation accepted on 2026-12-27; overall Step 1 completion gate (daily use for real web-dev work for 1–2 weeks + README/demo artifact) remains open. |
 | 2. Memory + RAG | Not started | |
 | 3. Evaluation (small) | Not started | |
 | 4. Coding + Review Agent | Not started | |
@@ -108,8 +108,8 @@ Each item here gets its own "Done when" and artifact, written before starting it
 | 6. Manager + Multi-Agent + Runtime | Not started | |
 | 7. Advanced / Future | Not started | |
 
-**Current step:** ______ (edit this line)
+**Current step:** Step 1 — Personal Coding Partner.
 
-**Last session summary:** ______
+**Last session summary:** Milestone 1 (Foundation and Configuration) was implemented, reviewed, tested, and explicitly accepted by Ayush on 2026-12-27. The approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone1_FoundationAndConfiguration.md`. Step 1 remains in progress overall.
 
-**Next action:** ______
+**Next action:** Define and present the next scoped milestone within Step 1 for Ayush's approval. Do not start implementation until the scope and acceptance criteria are approved.
