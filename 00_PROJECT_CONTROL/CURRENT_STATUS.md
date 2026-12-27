@@ -24,8 +24,9 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. M2 is accepted, closed, and merged into `main`; keep its implementation report, acceptance record, and PR #1 as the evidence trail.
-2. Before M3, review and prepare its scope/implementation plan for Ayush's explicit approval. Do not begin M3 implementation until that approval is given. Deployment remains separately unauthorized.
+1. M2 remains accepted, closed, and merged into `main`; preserve its implementation report, acceptance record, and PR #1 as the evidence trail.
+2. M3's revised acceptance criteria and implementation plan have been updated after Ayush approved stale-PENDING recovery and the four Claude review corrections.
+3. Await Ayush's review and explicit approval of the revised M3 implementation plan. M3 implementation remains NOT AUTHORIZED / NOT STARTED. Deployment remains separately unauthorized.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
@@ -66,3 +67,12 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Important design: synchronous SQLAlchemy to match the existing synchronous M2 ModelClient; PostgreSQL integration tests; short DB transactions around, not during, provider calls; attempt fencing + unique assistant-response constraint; no exactly-once provider execution claim.
 - Open review details include local PostgreSQL version/setup, dependency compatibility, final HTTP error mapping, processing lease duration and exact PostgreSQL constraints.
 - **Status:** draft plan prepared for Ayush review. M3 implementation remains NOT AUTHORIZED / NOT STARTED. No source repository changes, dependency installation, database setup, commit, push, merge or deployment was performed by this planning task.
+
+
+## M3 Claude review corrections and scope approval — 27 December 2026
+- Ayush explicitly approved expanding M3 recovery to include PENDING user messages older than 30 seconds, covering the failure window after persistence and before the initial PROCESSING claim.
+- Updated M3-AC8 and the implementation plan to distinguish FAILED retry, stale-PENDING recovery (30 seconds), and stale-PROCESSING lease recovery (150 seconds).
+- Addressed Claude's three other important findings: conditional completion fencing before assistant insertion; finalized request/response/error contracts with trim/empty/max-4,000 validation and normalized HTTP mapping; optional DATABASE_URL with lazy DB connection, SQLAlchemy parameter hiding, and safe database-error logging.
+- Preserved settled scope: no conversation deletion, metadata-only conversation listing, and current-message-only LLM context.
+- Remaining M3-S0 gates are local PostgreSQL/version availability and dependency compatibility against the actual local Python runtime.
+- **Status:** revised plan ready for Ayush's review; M3 implementation NOT AUTHORIZED / NOT STARTED. No source repository files, dependencies, database schema, commits, pushes, merges, or deployment were changed.
