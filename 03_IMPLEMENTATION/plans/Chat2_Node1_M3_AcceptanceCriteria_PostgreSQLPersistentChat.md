@@ -122,9 +122,9 @@ M3 does NOT include:
 
 ## 4. Acceptance and authorization rules
 
-- These criteria define what M3 must satisfy; they do not assert that any M3 component is implemented.
-- The next authorized activity is to prepare and review a detailed M3 implementation plan, including exact API contracts, schema, transaction/locking design, local PostgreSQL setup, staged work, and test strategy.
-- M3 implementation must not begin until Ayush explicitly approves that implementation plan and scope.
+- These criteria define what M3 must satisfy; they do not assert that any M3 component is implemented or accepted.
+- The detailed M3 implementation plan was approved by Ayush on 27 December 2026; formal approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md`.
+- M3 implementation is authorized within the approved plan and staged gates. M3-S1 local environment/dependency setup and SQLAlchemy connectivity were verified on 28 December 2026; ORM/migration/schema implementation remains pending.
 - Source commits/pushes, merge, and deployment remain subject to their existing separate authorization boundaries.
 - M3 is accepted only after evidence for every applicable criterion is reviewed and Ayush explicitly accepts the milestone.
 
