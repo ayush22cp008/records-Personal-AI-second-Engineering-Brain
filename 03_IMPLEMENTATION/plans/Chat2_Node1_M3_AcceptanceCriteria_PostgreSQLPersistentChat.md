@@ -137,3 +137,15 @@ Ayush finalized the following three scope decisions in Chat 2 on 27 December 202
 - Additional requirements: None.
 
 The 12 acceptance criteria above were finalized from those decisions and the proposed M3 scope. Any implementation detail not explicitly fixed here must be resolved in the implementation plan without changing these scope decisions.
+
+
+## 6. Status update — 28 December 2026
+
+This dated status addendum supersedes the earlier Section 4 statement that ORM/migration/schema implementation remained pending. That statement was accurate when this criteria document was written but is now historical.
+
+- M3-S1 was implemented, tested, migrated against the isolated PostgreSQL 19 test DB `personal_ai_brain_test`, manually schema-inspected, and explicitly accepted by Ayush on 2026-12-28.
+- Evidence: full suite 54 passed / 1 warning; S1 suite 6 passed / 1 warning; Alembic `0001_initial` successful; schema columns/constraints/indexes verified; health without DATABASE_URL returned HTTP 200; `git diff --check` clean.
+- The main development database `personal_ai_brain` remains unmigrated; the test DB migration did not populate it.
+- M3-S1 is ACCEPTED / CLOSED. M3-S2 is the next stage and has not started/completed. M3 overall remains in progress.
+- Chat 2 closed 2026-12-28 / Project Day 3. Next session: Chat 3 / Node 1 / Day 4 (2026-12-29). Count project days by calendar dates, not chats/sessions.
+- Formal S1 acceptance: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`.
