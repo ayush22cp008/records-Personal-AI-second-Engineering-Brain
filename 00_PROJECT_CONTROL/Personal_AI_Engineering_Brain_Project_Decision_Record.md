@@ -426,3 +426,14 @@ Ayush finalized the M3 scope decisions in Chat 2:
 The resulting 12-criterion acceptance contract is recorded in `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`. It covers PostgreSQL configuration, SQLAlchemy separation, Alembic migrations, conversation/message persistence, API contract, persistence-first lifecycle, retry, concurrency/duplicate protection, safe errors/privacy, testing, and scope discipline.
 
 **Clarification:** M3 is a milestone within Step 1 — Personal Coding Partner. It does not waive Step 1's separate daily-use and public-artifact completion gates. M3 acceptance criteria are finalized, but the detailed implementation plan and Ayush's explicit implementation approval are still required. No M3 implementation, merge, or deployment is authorized by this criteria decision.
+
+
+## 18. M3 implementation plan prepared — 27 December 2026
+
+A detailed draft implementation plan was prepared and saved at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_ImplementationPlan_PostgreSQLPersistentChat.md` (records commit `85e817977cf8ff8c5499d52debde1e1ab29a3b86`). It is based on direct inspection of the source repository's merged M2 `main` baseline and maps M3-AC1 through M3-AC12.
+
+The plan specifies synchronous SQLAlchemy (matching the existing synchronous ModelClient), Alembic/PostgreSQL/Psycopg, Conversation and Message schema, metadata-only list and history retrieval APIs, persistence-first `POST /api/v1/chat`, retry of existing failed user messages, short transactions outside provider calls, atomic claims, generation attempt fencing, a unique assistant-response constraint, staged implementation gates, PostgreSQL-specific integration/concurrency tests, and manual verification.
+
+Open design review points are explicitly listed: local PostgreSQL version/setup, dependency compatibility, final response/error mapping, processing lease duration, exact PostgreSQL constraints, and pagination/message_count. The settled user decisions remain unchanged: no deletion, metadata-only listing, and current-message-only LLM context.
+
+**Authorization:** This is a draft for Ayush's review only. M3 implementation is NOT AUTHORIZED / NOT STARTED. No source-code changes, dependency installation, local DB setup, source commits/pushes, merge, or deployment were performed or authorized by this plan.
