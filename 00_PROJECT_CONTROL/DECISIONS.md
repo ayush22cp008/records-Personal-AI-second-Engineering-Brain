@@ -464,3 +464,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Centralized client responsibilities:** Resolve the backend base URL from environment configuration, apply common headers, serialize JSON requests, parse responses, normalize API errors, and provide consistent request handling. Use request cancellation where appropriate through `AbortController`.
 - **Rationale:** Native Fetch provides the required HTTP functionality without introducing an additional HTTP-client dependency. A centralized client keeps transport and error-handling behaviour consistent across the frontend.
 - **Guardrails / pending specification:** Define typed request/response contracts, timeout and cancellation behaviour, base-URL configuration, and handling of network errors versus HTTP error responses during API design. Do not assume Fetch automatically rejects on non-2xx HTTP status codes; the client must check and handle response status explicitly.
+
+
+### STEP1-035 — Tailwind CSS 4, shadcn/ui, and Lucide icons
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; Next.js frontend styling and component system
+- **Decision:** Use Tailwind CSS 4 for styling and responsive layout, shadcn/ui for reusable interface components, and Lucide icons for interface iconography.
+- **Rationale:** This combination provides a customizable, consistent component foundation for the chat interface while avoiding the need to build common controls from scratch.
+- **Guardrails / pending specification:**
+  - Use shadcn/ui components selectively and adapt them to the product's visual and accessibility requirements.
+  - Keep application-specific components separate from reusable UI primitives.
+  - Verify compatibility of selected shadcn/ui components with the chosen Next.js and Tailwind CSS 4 setup.
+  - Define the final design tokens, theme behaviour, responsive breakpoints, and accessibility requirements in the UI specification.
