@@ -11,7 +11,7 @@
 **Plan Reference:** `03_IMPLEMENTATION/plans/Chat2_Node1_M2_ImplementationPlan_ModelClientGroq.md`
 **Source Branch:** `feat/m2-modelclient-groq` (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq)
 **Commit History:** `86a441c` -> `d7fff04` -> `3b3c212` -> `7449b01444c2be3098425e518211f99e3a658603`
-**Status:** READY FOR REVIEW & AYUSH MANUAL VERIFICATION (not marked accepted)
+**Status:** READY FOR FINAL REVIEW & AYUSH ACCEPTANCE (not marked accepted)
 
 ## 1. Groq SDK Version & Parameter Support
 
@@ -110,4 +110,27 @@ The sole warning is a `StarletteDeprecationWarning` from `fastapi/testclient.py`
 
 **Evidence provenance:** This is Ayush's reported local test result; ChatGPT did not execute the suite independently. The post-fix result supersedes the earlier pre-fix test result.
 
-**Remaining verification:** Real local Groq API request/manual verification is still pending, along with final review and Ayush's explicit M2 acceptance. No merge, deployment, or M3 authorization is implied.
+**Real local Groq API verification (reported by Ayush, 27 December 2026):**
+
+Ayush confirmed a successful live request through Swagger UI to `POST http://127.0.0.1:8000/api/v1/dev/model-check`.
+
+Request:
+```json
+{
+  "message": "Explain the difference between an API and a database in simple terms."
+}
+```
+
+Observed result:
+- HTTP **200 OK**.
+- Returned model: `openai/gpt-oss-120b` (the approved model).
+- `finish_reason: "stop"` (normal completion; no truncation reported).
+- Usage: 127 prompt tokens, 491 completion tokens, 618 total tokens.
+- Response content: a coherent Markdown explanation comparing APIs and databases, including a comparison table.
+- Response content type: `application/json`.
+
+**Evidence provenance:** The live request and response details are user-reported from Ayush's local Swagger UI test. ChatGPT did not independently call the user's local server or Groq account.
+
+This provides user-reported real-provider evidence for AC3 (service → ModelClient interface → Groq adapter → Groq API → normalized response). The full automated suite also passed after the two test reliability fixes.
+
+**Remaining:** Final source/report review and Ayush's explicit M2 acceptance. M2 is not yet marked accepted. No merge, deployment, or M3 authorization is implied.
