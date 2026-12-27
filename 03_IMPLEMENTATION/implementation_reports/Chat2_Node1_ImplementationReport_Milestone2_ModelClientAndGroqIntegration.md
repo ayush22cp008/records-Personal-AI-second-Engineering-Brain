@@ -89,6 +89,25 @@ Source commits:
 - `34c34924d1965b19a46766d9fce6286377db9ea0` — verify HTTP-date `Retry-After` is honored.
 - `64e200f0abeb9368ec6157de39e75a1477b151a0` — isolate settings defaults from local environment.
 
-**Verification status:** These two edits were inspected after commit. The automated test suite has **not yet been rerun after these edits**, and no live Groq API request has been performed by ChatGPT. The previously reported `48 passed, 1 warning` result predates these corrections and must not be treated as post-fix test evidence.
+**Post-fix automated test verification (reported by Ayush, 27 December 2026):**
 
-**Milestone status remains unchanged:** awaiting Ayush's local post-fix test run, real local Groq verification, review, and explicit acceptance. No merge, deployment, or M3 authorization is implied.
+Ayush reran the full suite locally from the backend directory using:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Result: **48 passed, 1 warning in 0.65s** (Python 3.11.7, pytest 8.4.2, Windows win32).
+
+Reported test breakdown:
+- `tests/test_config.py`: 16 passed.
+- `tests/test_dev_route.py`: 6 passed.
+- `tests/test_groq_adapter.py`: 21 passed, including HTTP-date `Retry-After` coverage.
+- `tests/test_health.py`: 1 passed.
+- `tests/test_prompts_service.py`: 4 passed.
+
+The sole warning is a `StarletteDeprecationWarning` from `fastapi/testclient.py`: using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead. It did not fail the test run.
+
+**Evidence provenance:** This is Ayush's reported local test result; ChatGPT did not execute the suite independently. The post-fix result supersedes the earlier pre-fix test result.
+
+**Remaining verification:** Real local Groq API request/manual verification is still pending, along with final review and Ayush's explicit M2 acceptance. No merge, deployment, or M3 authorization is implied.
