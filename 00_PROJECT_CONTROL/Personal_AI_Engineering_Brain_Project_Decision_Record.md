@@ -1,7 +1,7 @@
 # Personal AI Engineering Brain — Project Decision Record
 
-**Record updated:** 26 December 2026  
-**Status:** Step 1 — Groq operational verification substantially complete; application implementation not started.  
+**Record updated:** 27 December 2026  
+**Status:** Step 1 — M1 and M2 accepted; overall Personal Coding Partner step remains in progress pending daily-use and public-artifact gates.  
 **Current build step:** Step 1 — Personal Coding Partner.
 
 ## 1. Purpose and relationship to the project's source documents
@@ -129,7 +129,7 @@ The **Build Order Plan is the source of truth for implementation order**. The Ca
 
 | Build step | Scope | Status |
 |---|---|---|
-| 1 | Personal Coding Partner | **Current — In progress (verification/planning); implementation not started** |
+| 1 | Personal Coding Partner | **Current — In progress; M1 and M2 accepted; broader Step 1 completion gate pending** |
 | 2 | Memory + RAG | Not started |
 | 3 | Evaluation (small version) | Not started |
 | 4 | Coding Agent + independent Review Agent | Not started |
@@ -376,3 +376,21 @@ A narrow technical prerequisite is allowed only when it is necessary to complete
 ## 14. Final operating rule
 
 **Build the right system in the right order.** The vision defines what the Brain may eventually become; the roadmap defines the capabilities; the build plan controls the sequence; and this record prevents decisions, scope, and progress from drifting. No step is complete without its stated evidence and public artifact. The user remains the final decision-maker.
+
+
+## 15. M2 completion and acceptance — 27 December 2026
+
+**Milestone 2 — ModelClient and Groq Integration: ACCEPTED / CLOSED.**
+
+Ayush explicitly accepted M2 in Chat 2 on 2026-12-27 after the real local Groq integration request succeeded. He confirmed satisfaction with the result and accepted the remaining criteria based on the recorded evidence.
+
+- All acceptance criteria M2-AC1 through M2-AC11 are accepted.
+- Automated backend suite: Ayush-reported **48 passed, 1 non-blocking warning**.
+- Real local Groq request: Ayush-reported Swagger request to `POST /api/v1/dev/model-check` returned **HTTP 200 OK**, using `openai/gpt-oss-120b`, with `finish_reason: "stop"` and normalized answer/usage metadata.
+- Direct source review covered ModelClient/provider separation, Groq adapter isolation, settings, retry/error/output behavior, development-only route guard, and approved scope.
+- Detailed criterion-by-criterion evidence and attribution: `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_ImplementationReport_Milestone2_ModelClientAndGroqIntegration.md`.
+- Formal acceptance: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`.
+
+**Scope boundary:** M2 acceptance closes only M2. Overall Step 1 remains in progress until its daily-use requirement (1–2 weeks of real web-development work) and public artifact are satisfied. No merge, deployment, or M3 implementation is authorized by this acceptance; M3 requires separate explicit approval.
+
+**Next authorized action:** Review the next build-order milestone and prepare its scope/approval. Do not begin M3 implementation until Ayush explicitly approves it.
