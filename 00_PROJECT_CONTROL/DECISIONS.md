@@ -247,3 +247,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Rationale:** This provides a reproducible local database environment and keeps database setup separate from the host operating system. The application can later connect to a hosted PostgreSQL service through environment-specific configuration without changing its overall database access architecture.
 - **Scope boundary:** Docker Compose is selected for local PostgreSQL only. This does not select a production hosting provider or require the production database to run in Docker.
 - **Guardrail:** The Compose configuration, PostgreSQL version, credentials handling, persistent volume, health check, and startup instructions must be specified during implementation planning. Secrets must not be committed to source control.
+
+
+### STEP1-019 — SQLAlchemy 2.0, Alembic, and Psycopg 3 for PostgreSQL access
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; backend database access and schema management
+- **Decision:** Use SQLAlchemy 2.0 for Python database interaction and ORM functionality, Alembic for database schema migrations, and Psycopg 3 as the PostgreSQL driver.
+- **Responsibilities:**
+  - SQLAlchemy provides the application's database access and mapping layer.
+  - Alembic manages versioned, reviewable database schema migrations.
+  - Psycopg 3 provides the PostgreSQL driver used by the Python backend.
+- **Rationale:** This combination provides a conventional, maintainable PostgreSQL integration for FastAPI and supports controlled schema evolution as the application grows.
+- **Guardrail:** Exact SQLAlchemy session/transaction lifecycle, sync versus async database access, model definitions, migration workflow, and dependency versions remain to be specified in the technical design. Do not assume these details are settled by this technology selection.
