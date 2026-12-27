@@ -154,3 +154,23 @@ Ayush explicitly confirmed: "yes i agree and i am satisfy what we want we get an
 **Test evidence attribution:** The 48-test result and live Groq request are Ayush-reported local evidence. ChatGPT reviewed the source and records but did not independently execute the local suite or call Ayush's local server.
 
 **Final decision:** M2 — ModelClient and Groq Integration — is **ACCEPTED and CLOSED** by Ayush on 27 December 2026. This acceptance closes M2 only. It does not complete overall Step 1, authorize merging the M2 feature branch, authorize deployment, or authorize M3. M3 still requires its own scope review and explicit approval.
+
+
+## 8. Post-acceptance merge verification (27 December 2026)
+
+Ayush merged the accepted M2 implementation into the source repository's `main` branch through GitHub pull request #1:
+
+- **Pull request:** https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/1
+- **Title:** M2: ModelClient and Groq Integration
+- **Base:** `main`
+- **Head:** `feat/m2-modelclient-groq`
+- **PR state:** closed; **merged: true**.
+- **Head commit:** `64e200f0abeb9368ec6157de39e75a1477b151a0`.
+- **Merge commit:** `16d537d48ff1f7b8b7c4e62734b120914874b994`.
+- **Merge contents:** 7 commits; 18 changed files; 1,326 additions and 10 deletions.
+
+Post-merge GitHub comparison of `main` against `feat/m2-modelclient-groq` reported `main` ahead by exactly one commit (the merge commit), with no feature commits missing. Direct fetch from `main` confirmed `backend/app/llm/groq_adapter.py` and `backend/app/api/dev_routes.py` are present. The merged adapter file blob was `4779368d4a179d7f488ad578799658d3d5e80bde`; the merged development route blob was `fdda252f5da0e944e091b4a1cd18cc1e988d0162`.
+
+**CI qualification:** No GitHub Actions workflow runs were returned for the merge commit. The earlier 48-passed local test result and live Groq HTTP 200 remain Ayush-reported pre-merge evidence; this record does not claim a post-merge CI execution.
+
+**Current decision:** M2 remains ACCEPTED / CLOSED and is now MERGED into `main`. Overall Step 1 remains in progress. This merge does not authorize deployment or M3. M3 requires a separate scope review and Ayush's explicit approval.
