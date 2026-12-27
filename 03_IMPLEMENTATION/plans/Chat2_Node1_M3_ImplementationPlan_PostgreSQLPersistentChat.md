@@ -11,7 +11,7 @@
 
 Implement PostgreSQL-backed conversations and messages, persistence-first chat generation, and retry of failed message generation. Reuse the accepted M2 provider-independent ModelClient, ModelService, application-owned model types/errors, and Groq adapter.
 
-This document is a plan only. It does not authorize source-code changes, dependency installation, local database setup, commits, pushes, merges, or deployment. Implementation starts only after Ayush explicitly approves this plan and M3 implementation.
+This plan was explicitly approved by Ayush on 27 December 2026; the formal approval is recorded at `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md`. It authorizes implementation within the defined M3 scope. Local M3-S1 environment setup and SQLAlchemy connectivity were verified on 28 December 2026. It does not authorize source-code commits/pushes, PR merge, or deployment; those remain separately gated by explicit approval.
 
 M3 is a milestone within Step 1 — Personal Coding Partner. It does not waive Step 1's separately tracked daily-use and public README/demo completion gates.
 
@@ -350,13 +350,15 @@ Inject a fake ModelClient/ModelService in automated tests; do not call Groq in a
 | M3-AC11 Verification | Sections 8 S5, 9 |
 | M3-AC12 Scope discipline | Sections 1, 10, 11 |
 
-## 13. Remaining environment checks before implementation
+## 13. M3-S0 environment gate evidence and remaining S1 work
 
-The four Claude findings have been addressed in this revision. The following checks require access to the user's actual local environment and remain M3-S0 gates rather than unresolved design choices:
+The local environment checks were completed by Ayush on 28 December 2026 and are documented in `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md`:
 
-1. Confirm local PostgreSQL installation/version and exact setup commands; do not assume PostgreSQL or Docker is installed.
-2. Confirm the local Python runtime and select compatible pinned SQLAlchemy, Alembic and Psycopg versions before installing dependencies.
-3. During M3-S0, execute the proposed migration/constraint DDL against the selected PostgreSQL version and adjust only if required for compatibility, without weakening the stated invariants.
+1. PostgreSQL 19.0 is selected at `localhost:5433`; database `personal_ai_brain` and role `personal_ai_app` were verified through `psql`.
+2. The project virtual environment is `backend/.venv` (Python 3.11.7); SQLAlchemy 2.0.59, Alembic 1.20.1 and Psycopg 3.3.11 are installed and version-verified. `pip check` passed.
+3. SQLAlchemy successfully connected through the corrected local `backend/.env` `DATABASE_URL`. The password is percent-encoded; never expose the URL or secret.
+
+M3-S1 implementation must still create the application database configuration, lazy engine/session lifecycle, ORM base/models, Alembic configuration and initial migration; run a fresh migration against the selected PostgreSQL version; and establish isolated PostgreSQL integration-test configuration. Do not claim the schema or tables exist before the migration has actually run and been verified.
 
 Design decisions now fixed in this plan:
 - Request/response/error schemas and HTTP mapping: Section 6.
