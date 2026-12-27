@@ -58,3 +58,11 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - The 12-criterion acceptance contract is recorded at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`.
 - M3 is a milestone within Step 1 (Personal Coding Partner), not a declaration that Step 1 is complete. Daily-use and public README/demo gates remain separately tracked.
 - **Status:** criteria finalized; implementation plan and explicit implementation approval are still pending. No M3 source implementation is authorized or started. Deployment remains separately unauthorized.
+
+
+## M3 implementation plan prepared — 27 December 2026
+- Draft plan saved at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_ImplementationPlan_PostgreSQLPersistentChat.md` (records commit `85e817977cf8ff8c5499d52debde1e1ab29a3b86`).
+- Plan is based on a direct inspection of source repository `main` after M2 merge and maps all 12 finalized M3 acceptance criteria to architecture, schema, API contract, transaction/concurrency design, staged implementation gates and tests.
+- Important design: synchronous SQLAlchemy to match the existing synchronous M2 ModelClient; PostgreSQL integration tests; short DB transactions around, not during, provider calls; attempt fencing + unique assistant-response constraint; no exactly-once provider execution claim.
+- Open review details include local PostgreSQL version/setup, dependency compatibility, final HTTP error mapping, processing lease duration and exact PostgreSQL constraints.
+- **Status:** draft plan prepared for Ayush review. M3 implementation remains NOT AUTHORIZED / NOT STARTED. No source repository changes, dependency installation, database setup, commit, push, merge or deployment was performed by this planning task.
