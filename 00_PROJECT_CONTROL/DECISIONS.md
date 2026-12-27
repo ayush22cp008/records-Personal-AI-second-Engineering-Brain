@@ -364,3 +364,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Manual retries must reuse the original persisted user message or its stable request identity; they must not create duplicate user messages.
 - **Rationale:** Bounded retries can recover from temporary provider issues while limiting excessive waits and repeated requests.
 - **Guardrails / pending specification:** Define the exact retryable status/error classification, exponential or other backoff policy, jitter, timeout values, handling of provider-specific retry metadata, and how to distinguish a provider-completed request from a client-side timeout. Automatic retry limits do not guarantee exactly-once model execution; idempotency and duplicate-response safeguards must be designed separately. The 30-second threshold is the maximum acceptable provider-directed wait for an automatic retry, not a general request timeout.
+
+
+### STEP1-027 — Idempotency keys for chat message submission
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; chat API retry and duplicate prevention
+- **Decision:** Use a client-generated unique UUID idempotency key for each new message submission. The backend must persist and enforce the key so repeated delivery of the same submission does not create duplicate user messages.
+- **Expected behaviour:**
+  - Generate one key for a new message submission and retain it across network retries of that same submission.
+  - Generate a new key for a genuinely new user message.
+  - Associate the key with the relevant conversation and persisted user message.
+  - When the same key is received again, return or resume the existing request/message outcome rather than inserting another user message.
+  - Reject reuse of the same key with a materially different conversation or message payload using a clear conflict response.
+- **Rationale:** Network retries and client timeouts can cause the same request to be delivered more than once. Idempotency prevents duplicate persistence for repeated submissions.
+- **Guardrails / pending specification:** Define key retention, uniqueness scope, database constraints, payload comparison, in-progress request behaviour, response replay semantics, and recovery after a process restart. Idempotency protects persistence from duplicate submissions; it does not guarantee exactly-once execution by the external model provider.
