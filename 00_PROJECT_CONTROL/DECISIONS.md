@@ -539,3 +539,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Ensure logged request/correlation identifiers allow related events to be traced without exposing sensitive payloads.
 - **Rationale:** Standard-library logging provides sufficient initial diagnostics without adding an observability dependency before the application demonstrates a need for one.
 - **Guardrails / pending specification:** Define log format, levels, timestamp/time-zone handling, request-ID propagation, redaction rules, retention, and hosted log access during implementation and deployment planning. Verify that exception and provider logging paths cannot accidentally expose secrets or private message content.
+
+### STEP1-040 — Initial automated testing technology stack
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; automated backend, frontend, and integration testing
+- **Decision:** Use the following initial testing tools:
+  - **Backend:** `pytest`, `pytest-asyncio` for asynchronous tests, and HTTPX for FastAPI endpoint tests.
+  - **Frontend:** Vitest for unit/component tests and React Testing Library for UI behaviour tests.
+  - **Integration:** Test the frontend/backend workflows and PostgreSQL persistence, including retry, duplicate-submission prevention, and conversation isolation.
+- **Test isolation:** Database tests must use an isolated test database or equivalent controlled test setup, not real user data or the development/production database.
+- **Validation approach:** Combine automated tests with Ayush's manual browser/UI verification. Automated tests do not replace manual validation of the actual user experience.
+- **Rationale:** These tools cover the initial asynchronous FastAPI backend and React frontend without introducing an unnecessarily large testing platform.
+- **Guardrails / pending specification:** Define test directory structure, fixtures, database lifecycle/reset strategy, mocking boundaries for Groq, coverage expectations, CI execution, and detailed acceptance cases in the test plan. Do not claim tests have passed until they have actually been executed and evidence recorded.
