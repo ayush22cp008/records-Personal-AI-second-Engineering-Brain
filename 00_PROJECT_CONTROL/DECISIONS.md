@@ -334,3 +334,19 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Preserve migration history in source control so schema evolution is traceable and repeatable.
 - **Rationale:** Versioned migrations make schema changes reviewable and help preserve existing application data as the database evolves.
 - **Guardrails / pending specification:** Migration naming, upgrade/downgrade policy, production backup and rollback procedures, and deployment orchestration remain to be defined. A downgrade script must not be assumed to safely reverse a data-destructive migration; production recovery may require a forward fix or backup restore.
+
+
+### STEP1-025 — Persist the user message before model generation
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; chat request persistence lifecycle
+- **Decision:** Persist the user's message before calling the Groq model API. If model generation succeeds, persist the assistant response afterward. If model generation fails, retain the user's message so it is not lost and the user can retry.
+- **Expected lifecycle:**
+  1. Validate the request and confirm the target conversation.
+  2. Persist the new user message in a short database transaction.
+  3. Build model context from the saved conversation history, including the new user message.
+  4. Call the model provider without holding a database transaction open.
+  5. On a successful, valid model response, persist the assistant message in a separate short transaction.
+  6. On model failure, retain the user message and return a clear failure response; do not create a successful assistant message for the failed attempt.
+- **Rationale:** A provider timeout or temporary failure should not silently discard the user's submitted message.
+- **Guardrails / pending specification:** Define message/request status representation if needed, retry semantics, idempotency keys or another duplicate-prevention mechanism, concurrent requests within one conversation, and recovery when the provider may have completed a request but the client timed out. Ensure retries do not accidentally duplicate user messages or assistant responses. The exact API contract and UI treatment of unanswered messages remain to be specified and tested.
