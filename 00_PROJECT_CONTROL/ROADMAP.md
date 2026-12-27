@@ -37,7 +37,7 @@ The seven-step order and each step's overall completion gate remain defined in `
 | Milestone | Deliverable / scope | Estimated focused effort | Status |
 |---|---|---:|---|
 | M1 — Foundation and Configuration | Minimal Next.js + TypeScript frontend, Python + FastAPI backend, environment/configuration baseline, health endpoint, local run instructions, and initial manual verification. | Completed | Accepted — 2026-12-27 |
-| M2 — ModelClient and Groq Chat API | Implement the provider-independent `ModelClient` contract, the approved Groq adapter for `openai/gpt-oss-120b`, and the initial basic chat API path. Keep provider-specific details inside the adapter; apply the already approved timeout, bounded retry, and error/output handling policies. | 2–4 focused working days | Proposed — not started |
+| M2 — ModelClient and Groq integration | Implement the provider-independent `ModelClient` contract, Groq adapter for `openai/gpt-oss-120b`, single-turn service, and temporary stateless local-only integration route/test harness. This is not the final persistence-aware chat API. | 2–4 focused working days | Approved — implementation authorized; evidence pending |
 | M3 — PostgreSQL and Persistent Conversations | Add local PostgreSQL, SQLAlchemy 2.0 / Psycopg 3, Alembic migrations, and durable conversation/message history. Define and review the detailed schema, transaction boundaries, idempotency, and generation lifecycle before implementation. This is chat-history persistence, not cross-chat memory or RAG. | 4–7 focused working days | Proposed — not started |
 | M4 — Frontend Chat Experience | Build the chat interface and connect it to the backend APIs: create/list/open conversations, send messages, loading/error states, and retry behaviour within the approved Step 1 scope. | 3–5 focused working days | Proposed — not started |
 | M5 — Integration, Verification, and Public Artifact | Verify end-to-end frontend/backend/database/model workflows, fix demonstrated issues, record automated and manual test evidence, prepare README and a short demo, and begin real-work validation. | 3–5 focused working days, plus the 1–2-week real-use validation window | Proposed — not started |
@@ -60,13 +60,13 @@ For each milestone, track:
 ### Current Step 1 position and next action
 
 - M1 — Foundation and Configuration: **accepted and closed** on 2026-12-27. Its approval is recorded in `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone1_FoundationAndConfiguration.md`.
-- M2–M5: planning estimates and milestone outlines are **accepted for roadmap planning**, but each remains proposed and not authorized for implementation.
+- M2: **approved for implementation** by Ayush on 2026-12-27; implementation evidence is pending. M3–M5 remain proposed and are not authorized for implementation.
 - Step 1 overall remains in progress.
 - **Next action:** Ayush reviews the finalized M2 proposal below and explicitly approves or requests changes before any implementation.
 
 ### M2 detailed proposal — ModelClient and Groq integration
 
-**Proposal status:** Finalized for review; awaiting Ayush's explicit implementation approval.
+**Proposal status:** Finalized and approved for implementation by Ayush on 2026-12-27. Implementation evidence is pending.
 
 **Selected sequencing decision:** Ayush selected Option A: use a temporary, stateless, local-only integration route or equivalent local test harness to verify the complete ModelClient → Groq adapter → Groq API path before PostgreSQL is introduced. This temporary path is not the final persistent chat API and must not be treated as production-ready. M3 will implement the durable chat lifecycle and align it with the approved persistence, idempotency, and recovery decisions.
 
@@ -142,7 +142,7 @@ PostgreSQL, SQLAlchemy, Alembic, durable conversations/messages, final persisten
 - All acceptance criteria must have recorded evidence; tests must not be marked passed without execution.
 - Ayush performs the real local request and manual verification and makes the final M2 acceptance decision.
 - M2 completion does not automatically authorize M3.
-- This proposal and the selection of Option A authorize planning only. They do not authorize source-code edits, dependency installation, Antigravity execution, provider-setting changes, or deployment.
+- Ayush's explicit M2 approval authorizes Antigravity to make source-code changes and install only dependencies necessary for the approved M2 scope. It does not authorize provider-setting changes, deployment, or work outside M2. M3 remains unauthorized.
 
 ## Planning and change-control notes
 
