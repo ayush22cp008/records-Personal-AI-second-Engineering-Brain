@@ -62,3 +62,10 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Defined optional DATABASE_URL/lazy connection behavior, safe 503 handling, SQLAlchemy hide_parameters=True, and database-error logging that excludes exception strings and tracebacks.
 - Preserved no-deletion, metadata-only listing, and current-message-only model context.
 - Revised plan remains for Ayush's review; M3 implementation is NOT AUTHORIZED / NOT STARTED. Local PostgreSQL/runtime compatibility checks remain M3-S0 gates.
+
+
+## M3 implementation approval — 27 December 2026
+- Ayush explicitly approved the revised M3 implementation plan in Chat 2.
+- Added formal approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md` (commit `d98d6db2e8190750fb41cf14a7279bc06fb2ca6a`).
+- M3 implementation is approved to begin at M3-S0 (local source/runtime inspection and PostgreSQL/dependency compatibility verification).
+- Deployment, merge, and source-code commits/pushes remain separately unauthorized pending explicit approval. No implementation or test completion is implied.
