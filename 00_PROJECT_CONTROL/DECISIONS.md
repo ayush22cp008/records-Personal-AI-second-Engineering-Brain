@@ -389,3 +389,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Concurrency boundary:** Requests for different conversations may be processed independently, subject to application and provider capacity.
 - **Rationale:** Sequential processing preserves a predictable message order and ensures a later request does not build model context while an earlier exchange is still unresolved.
 - **Guardrails / pending specification:** Define how waiting requests are represented, bounded, cancelled, and recovered after process restarts; how failed earlier requests affect later queued messages; and how ordering is enforced across multiple backend workers/instances. An in-process lock alone is insufficient for a multi-instance deployment; the production-safe coordination mechanism must be selected and tested before hosted deployment. Do not imply durable queueing has been implemented merely by approving sequential behaviour.
+
+
+### STEP1-029 — REST API with JSON for frontend-backend communication
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; Next.js and FastAPI communication
+- **Decision:** Use a REST-style HTTP API with JSON request and response bodies for communication between the Next.js frontend and FastAPI backend.
+- **Expected behaviour:**
+  - The frontend communicates with the backend API rather than accessing PostgreSQL or the Groq API directly.
+  - Use HTTPS in hosted environments; local development may use the corresponding local HTTP configuration.
+  - Define consistent request/response schemas, validation, status codes, and error response formats in the API contract.
+  - Use the approved conversation and chat endpoint direction as the starting point for the detailed API specification.
+- **Scope boundary:** Do not introduce WebSockets or streaming in the initial Step 1 implementation. Revisit them only if a concrete requirement justifies the added complexity.
+- **Rationale:** A conventional request/response API is sufficient for the initial non-streaming chat workflow and is straightforward to test and operate.
+- **Guardrail:** This selects the communication style, not the final endpoint contract, authentication strategy, CORS policy, or deployment network topology; those details remain to be designed.
