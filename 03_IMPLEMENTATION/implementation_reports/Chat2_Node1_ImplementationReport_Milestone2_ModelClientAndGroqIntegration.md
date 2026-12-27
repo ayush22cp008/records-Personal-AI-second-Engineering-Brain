@@ -11,7 +11,7 @@
 **Plan Reference:** `03_IMPLEMENTATION/plans/Chat2_Node1_M2_ImplementationPlan_ModelClientGroq.md`
 **Source Branch:** `feat/m2-modelclient-groq` (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq)
 **Commit History:** `86a441c` -> `d7fff04` -> `3b3c212` -> `7449b01444c2be3098425e518211f99e3a658603`
-**Status:** READY FOR FINAL REVIEW & AYUSH ACCEPTANCE (not marked accepted)
+**Status:** ACCEPTED / CLOSED by Ayush on 27 December 2026
 
 ## 1. Groq SDK Version & Parameter Support
 
@@ -133,4 +133,24 @@ Observed result:
 
 This provides user-reported real-provider evidence for AC3 (service → ModelClient interface → Groq adapter → Groq API → normalized response). The full automated suite also passed after the two test reliability fixes.
 
-**Remaining:** Final source/report review and Ayush's explicit M2 acceptance. M2 is not yet marked accepted. No merge, deployment, or M3 authorization is implied.
+## 7. M2 Acceptance Review and Final Decision (27 December 2026)
+
+Ayush explicitly confirmed: "yes i agree and i am satisfy what we want we get answer from model, other acceptance criteria is accepted check it". This is recorded as **explicit acceptance of M2**, including the remaining acceptance criteria after reviewing the recorded evidence.
+
+| Criterion | Result | Evidence basis |
+|---|---|---|
+| M2-AC1 — Provider-independent ModelClient and application-owned types | ACCEPTED | Direct source review of interface, types, service/API boundaries; Groq SDK types remain adapter-owned. |
+| M2-AC2 — Approved Groq model and configured reasoning/output settings | ACCEPTED | Source/configuration review and passing configuration/service/adapter tests; live response identifies `openai/gpt-oss-120b`. |
+| M2-AC3 — Real single-turn service-to-Groq request and normalized answer | ACCEPTED | Ayush's live Swagger request returned HTTP 200 and a completed normalized response. |
+| M2-AC4 — Development-only temporary integration surface | ACCEPTED | Route registration/configuration review and 6 dev-route tests, including non-development 404 behavior. |
+| M2-AC5 — SDK retries disabled; adapter owns at most two retries | ACCEPTED | Adapter configuration review and mocked retry/call-count tests. |
+| M2-AC6 — Correct transient, rate-limit, Retry-After, auth, and invalid-request handling | ACCEPTED | Mocked classification/call-count tests; numeric and HTTP-date Retry-After coverage; exact five-second HTTP-date assertion; over-30-second stop and no-retry cases. |
+| M2-AC7 — Timeout, empty, and truncated output handling | ACCEPTED | Mocked adapter tests and bounded-duration implementation review. |
+| M2-AC8 — Normalized safe errors without secrets or raw provider details | ACCEPTED | Error mapping/source review and tests covering secret leakage and safe error behavior. |
+| M2-AC9 — Health endpoint and M1 regression behavior | ACCEPTED | Passing health regression test and earlier manual health verification. |
+| M2-AC10 — No out-of-scope capabilities added | ACCEPTED | Source scope review: no persistence/database, frontend chat UI, memory/RAG, agents/tools, streaming, auth/multi-user, or deployment added. |
+| M2-AC11 — Automated tests and Ayush's real local provider request | ACCEPTED | Ayush-reported full suite: 48 passed, 1 non-blocking warning; Ayush-reported live Groq request: HTTP 200. |
+
+**Test evidence attribution:** The 48-test result and live Groq request are Ayush-reported local evidence. ChatGPT reviewed the source and records but did not independently execute the local suite or call Ayush's local server.
+
+**Final decision:** M2 — ModelClient and Groq Integration — is **ACCEPTED and CLOSED** by Ayush on 27 December 2026. This acceptance closes M2 only. It does not complete overall Step 1, authorize merging the M2 feature branch, authorize deployment, or authorize M3. M3 still requires its own scope review and explicit approval.
