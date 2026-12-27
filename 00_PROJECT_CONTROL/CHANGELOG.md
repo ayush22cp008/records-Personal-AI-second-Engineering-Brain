@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-28 — M3-S1 accepted; Chat 2 closed (Project Day 3)
+
+- Ayush explicitly accepted M3-S1 — Database Foundation and Initial Migration. Formal acceptance: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`.
+- Full backend suite: 54 passed, 1 warning; dedicated DB foundation suite: 6 passed, 1 warning; `git diff --check` clean.
+- Created isolated PostgreSQL 19 test database `personal_ai_brain_test` on `localhost:5433`, owned by `personal_ai_app`; Alembic `0001_initial` migration succeeded and schema/constraints/indexes were manually verified.
+- Main development DB `personal_ai_brain` was not migrated and remains without M3-S1 application tables. The test DB and main DB must remain clearly distinguished; no test data is copied to the main DB.
+- Verified `GET /api/v1/health` returns HTTP 200 with `DATABASE_URL` absent from the temporary process environment.
+- Final source Git review showed only expected S1 changes; generated Python cache files are ignored; no source commit/push/merge/deployment occurred.
+- Closed Chat 2 on 2026-12-28. Node 1 continues. Project days are calendar-date based: 26 Dec = Day 1; 27 Dec = Day 2; 28 Dec = Day 3; 29 Dec = Day 4. Next session resumes as Chat 3 / Node 1 / Day 4 at M3-S2.
+- M3-S2 is not started or completed. M3 and Step 1 remain in progress. No new deployment/source-commit authorization is granted.
+
+
 Important project-level changes for **Personal AI Engineering Brain**.
 
 ## 2026-12-27
