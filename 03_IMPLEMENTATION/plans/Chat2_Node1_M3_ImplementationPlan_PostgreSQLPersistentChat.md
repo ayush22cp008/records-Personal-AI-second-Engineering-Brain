@@ -376,3 +376,18 @@ The settled user decisions remain fixed: no deletion, metadata-only listing, cur
 **NOT AUTHORIZED.** This revised plan incorporates the approved stale-PENDING recovery scope and the four Claude review corrections. It is ready for Ayush's technical review. Implementation may begin only after Ayush explicitly approves this revised plan and M3 implementation.
 
 Until then: do not modify source code, install dependencies, create database schema, commit/push source changes, merge, or deploy.
+
+
+## 15. Status correction and stage closure — 28 December 2026
+
+This dated status addendum supersedes the earlier Section 13 and Section 14 statements that S1 work was pending and implementation was not authorized. Those statements are historical snapshots from the plan's drafting/review stage.
+
+- M3 implementation was formally approved by Ayush on 2026-12-27; see the approved M3 authorization record.
+- M3-S0 environment and dependency checks were completed.
+- M3-S1 database foundation and initial migration were implemented and verified on 2026-12-28. Verification used the isolated PostgreSQL 19 database `personal_ai_brain_test` on `localhost:5433`, owned by `personal_ai_app`. Alembic `0001_initial` ran successfully; expected tables, columns, constraints, and indexes were inspected.
+- Full backend suite: 54 passed / 1 warning; dedicated S1 tests: 6 passed / 1 warning; health without DATABASE_URL: HTTP 200; `git diff --check`: clean.
+- Ayush explicitly accepted M3-S1 on 2026-12-28. Formal record: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`.
+- Main development DB `personal_ai_brain` remains unmigrated and untouched by the test migration. Only `personal_ai_brain_test` has the S1 schema.
+- **Current stage:** M3-S1 ACCEPTED / CLOSED. M3-S2 is next and has not started/completed. M3 overall remains in progress.
+- Chat 2 closed on 2026-12-28 / Project Day 3. Next session is Chat 3 / Node 1 / Day 4 on 2026-12-29. Project days are calendar-date based: 26 Dec Day 1, 27 Dec Day 2, 28 Dec Day 3, 29 Dec Day 4.
+- Existing source commit/push, merge, and deployment approval boundaries remain unchanged.
