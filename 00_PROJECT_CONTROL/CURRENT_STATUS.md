@@ -76,3 +76,9 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Preserved settled scope: no conversation deletion, metadata-only conversation listing, and current-message-only LLM context.
 - Remaining M3-S0 gates are local PostgreSQL/version availability and dependency compatibility against the actual local Python runtime.
 - **Status:** revised plan ready for Ayush's review; M3 implementation NOT AUTHORIZED / NOT STARTED. No source repository files, dependencies, database schema, commits, pushes, merges, or deployment were changed.
+
+## M3 implementation approval — 27 December 2026
+- Ayush explicitly approved the revised M3 implementation plan in Chat 2 on 2026-12-27.
+- Formal approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md` (records commit `d98d6db2e8190750fb41cf14a7279bc06fb2ca6a`).
+- **Status:** M3 implementation APPROVED TO BEGIN. Start at M3-S0: inspect local repository/runtime and verify PostgreSQL availability/version and dependency compatibility. Do not assume PostgreSQL or Docker is installed.
+- Approval does not authorize deployment, merge, or source-code commits/pushes; those remain separately gated by explicit approval. No M3 source implementation or environment changes are claimed as completed yet.
