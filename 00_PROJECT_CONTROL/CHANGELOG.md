@@ -45,3 +45,10 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Added the 12-criterion M3 acceptance contract at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`.
 - Clarified that M3 is a milestone within Step 1, not a waiver of Step 1 daily-use and public-artifact gates.
 - Criteria are finalized; detailed implementation plan and explicit implementation approval remain pending. No M3 source implementation has been authorized or started.
+
+
+## M3 implementation plan prepared — 27 December 2026
+- Added draft `03_IMPLEMENTATION/plans/Chat2_Node1_M3_ImplementationPlan_PostgreSQLPersistentChat.md` (commit `85e817977cf8ff8c5499d52debde1e1ab29a3b86`).
+- Plan maps all 12 finalized M3 acceptance criteria to verified M2 source baseline, architecture, proposed PostgreSQL schema, API contracts, persistence-first lifecycle, retry/concurrency/fencing design, staged gates and PostgreSQL integration tests.
+- Open review points are documented. User decisions (no deletion, metadata-only listing, current-message-only LLM context) remain unchanged.
+- Plan is draft only; M3 implementation remains not authorized/not started. No source code, dependencies, database, commit/push, merge or deployment changed.
