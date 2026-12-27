@@ -2,7 +2,7 @@
 ## PostgreSQL and Persistent Chat Backend
 
 **Status:** ACCEPTANCE CRITERIA FINALIZED by Ayush on 27 December 2026.  
-**Implementation status:** NOT APPROVED / NOT STARTED.  
+**Implementation status:** APPROVED TO BEGIN (27 December 2026); local M3-S1 environment setup and SQLAlchemy connection verification completed (28 December 2026); database foundation implementation remains in progress.  
 **Source milestone:** M3, following accepted and merged M2.  
 **Purpose:** Define the acceptance contract before preparing the implementation plan or authorizing implementation.
 
