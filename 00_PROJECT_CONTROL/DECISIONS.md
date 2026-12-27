@@ -504,3 +504,19 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Scope boundary:** Do not add registration, login, password management, multi-user administration, or a full authentication system to Step 1.
 - **Rationale:** A single-user initial release avoids introducing authentication complexity before it is required, allowing Step 1 to focus on the core coding-partner workflows.
 - **Guardrails / pending specification:** Define appropriate local/hosted access protections and deployment exposure before making the application publicly reachable. Single-user scope does not mean secrets or private conversation data may be exposed; hosted access must not be left unintentionally public. The later authentication and multi-user design remains open and must be reviewed when that phase is planned.
+
+### STEP1-038 — Environment-based configuration and secrets management
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; local and hosted application configuration
+- **Decision:** Use environment variables and separate environment-specific configuration for local development and hosted production.
+- **Expected practices:**
+  - Use a local `.env` file for development settings and secrets.
+  - Provide a `.env.example` file containing required variable names and safe placeholder values, never real credentials.
+  - Keep the Groq API key and other model-provider credentials exclusively on the FastAPI backend; do not expose them to the browser or frontend build.
+  - Supply database credentials and other sensitive backend settings through environment configuration.
+  - Exclude secret-bearing `.env` files from Git using the repository's ignore rules.
+  - Validate required configuration at backend startup and report missing or invalid settings clearly without printing secret values.
+  - Configure hosted production values through the selected hosting platform's environment-variable or secret-management facility when deployment is designed.
+- **Rationale:** Environment-based configuration separates application code from environment-specific settings, supports the approved local-first deployment strategy, and reduces the risk of committing or exposing credentials.
+- **Guardrails / pending specification:** Define the exact variable names, validation rules, allowed frontend-public variables, local setup instructions, secret rotation procedure, and production secret-management configuration during implementation/deployment planning. Never place secrets in `NEXT_PUBLIC_*` variables, client-side code, logs, or committed example files.
