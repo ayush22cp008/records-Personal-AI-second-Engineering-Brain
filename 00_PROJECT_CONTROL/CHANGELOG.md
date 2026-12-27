@@ -22,7 +22,7 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Ayush reported the post-fix backend suite passed: 48 passed, 1 non-blocking warning; he also completed a real local Swagger request to Groq with HTTP 200 and a normal completed response.
 - ChatGPT reviewed source architecture, adapter isolation, reliability behavior, route guard, and scope; two test-only reliability fixes were committed to the M2 feature branch.
 - **Ayush explicitly accepted M2 (all M2-AC1 through M2-AC11) on 2026-12-27.** Formal acceptance: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`. M2 is closed.
-- Overall Step 1 remains in progress. M2 acceptance does not authorize merge, deployment, or M3; M3 requires separate explicit approval.
+- Overall Step 1 remains in progress. M2 acceptance did not itself authorize merge; Ayush subsequently merged the accepted M2 branch through PR #1 on 2026-12-27. Deployment and M3 remain unauthorized; M3 requires separate scope review and explicit approval.
 
 ## 2026-12-26
 
@@ -35,3 +35,6 @@ Important project-level changes for **Personal AI Engineering Brain**.
 ## Earlier initialization
 
 - Created the records repository baseline files and approved directory structure.
+
+- **Ayush merged M2 into `main` through PR #1** (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/1). GitHub confirms PR #1 is closed/merged; merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`. The merge contains 7 commits and 18 changed files. Post-merge comparison confirms `main` contains the full M2 feature-branch history, and direct fetch confirmed the Groq adapter and development-only model-check route on `main`.
+- No workflow runs were returned for the merge commit; no post-merge CI success is claimed. Deployment and M3 implementation remain unauthorized pending separate approval.
