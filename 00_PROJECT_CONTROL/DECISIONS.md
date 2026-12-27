@@ -520,3 +520,22 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Configure hosted production values through the selected hosting platform's environment-variable or secret-management facility when deployment is designed.
 - **Rationale:** Environment-based configuration separates application code from environment-specific settings, supports the approved local-first deployment strategy, and reduces the risk of committing or exposing credentials.
 - **Guardrails / pending specification:** Define the exact variable names, validation rules, allowed frontend-public variables, local setup instructions, secret rotation procedure, and production secret-management configuration during implementation/deployment planning. Never place secrets in `NEXT_PUBLIC_*` variables, client-side code, logs, or committed example files.
+
+### STEP1-039 — Standard-library backend logging with security-conscious diagnostics
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; FastAPI backend diagnostics
+- **Decision:** Use Python's standard `logging` module for initial backend application logging. Do not introduce a separate logging/observability platform in Step 1 without a concrete requirement.
+- **Initial logging coverage:**
+  - Application startup and shutdown.
+  - API request failures and relevant request/correlation identifiers.
+  - Model-provider errors and bounded retry attempts.
+  - Database connection and persistence failures.
+  - Unexpected backend exceptions.
+- **Security and privacy requirements:**
+  - Never log API keys, passwords, database credentials, or other secrets.
+  - Avoid logging complete private conversation contents or unnecessary personal data.
+  - Return safe, understandable error responses to the frontend while retaining appropriately protected diagnostic details in server logs.
+  - Ensure logged request/correlation identifiers allow related events to be traced without exposing sensitive payloads.
+- **Rationale:** Standard-library logging provides sufficient initial diagnostics without adding an observability dependency before the application demonstrates a need for one.
+- **Guardrails / pending specification:** Define log format, levels, timestamp/time-zone handling, request-ID propagation, redaction rules, retention, and hosted log access during implementation and deployment planning. Verify that exception and provider logging paths cannot accidentally expose secrets or private message content.
