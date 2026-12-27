@@ -303,3 +303,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Choose conservative defaults for local development and configure hosted settings according to the selected database provider's connection limits.
 - **Rationale:** Built-in pooling provides a standard way to manage connection reuse and lifecycle while allowing configuration to reflect local and hosted database capacity.
 - **Guardrail:** Exact pool values and any production-specific pooling strategy remain open until deployment topology and provider connection limits are known. Do not assume a particular pool size or claim performance improvements without measurement.
+
+
+### STEP1-023 — Initial conversation/message schema and conversation titles
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; initial PostgreSQL schema
+- **Decision:** Use UUID primary keys for conversations and messages, with a one-to-many relationship from conversations to messages.
+- **Data integrity and retrieval rules:**
+  - Each message references its parent conversation through a foreign key.
+  - Deleting a conversation cascades to its associated messages.
+  - Restrict message roles to `user` and `assistant` at the database/application validation boundary.
+  - Add indexes needed for conversation lookup and chronological message retrieval.
+  - Store timestamps consistently in UTC.
+- **Conversation titles:** Initially derive a conversation title from the first user message, avoiding a separate model API call solely for title generation. Manual conversation renaming is an approved later capability, not a requirement to implement title editing in the initial schema unless the detailed Step 1 specification includes it.
+- **Guardrail / pending specification:** Exact UUID generation strategy, column types and lengths, timestamp defaults, index definitions, title truncation/normalization rules, and the point at which the initial title is assigned must be specified in the schema/API design and tested. The role constraint must be enforced consistently; the final choice between a PostgreSQL enum, check constraint, or another suitable mechanism remains a technical detail.
