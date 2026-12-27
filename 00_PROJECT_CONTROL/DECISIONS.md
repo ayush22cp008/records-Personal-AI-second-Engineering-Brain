@@ -260,3 +260,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Psycopg 3 provides the PostgreSQL driver used by the Python backend.
 - **Rationale:** This combination provides a conventional, maintainable PostgreSQL integration for FastAPI and supports controlled schema evolution as the application grows.
 - **Guardrail:** Exact SQLAlchemy session/transaction lifecycle, sync versus async database access, model definitions, migration workflow, and dependency versions remain to be specified in the technical design. Do not assume these details are settled by this technology selection.
+
+
+### STEP1-020 — Asynchronous SQLAlchemy database access
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; FastAPI database integration
+- **Decision:** Use SQLAlchemy's asynchronous database API with `AsyncEngine` and `AsyncSession`, using Psycopg 3's asynchronous PostgreSQL support.
+- **Rationale:** Database I/O can be awaited instead of blocking FastAPI's event loop while waiting for PostgreSQL operations. This is appropriate for an asynchronous API that also coordinates external model-provider requests.
+- **Guardrails:**
+  - Use async-compatible database operations consistently along the request path; do not call synchronous database operations from async request handlers.
+  - Define session lifetime, transaction boundaries, connection pooling, and cleanup during implementation design.
+  - Alembic remains the schema migration tool; its migration execution configuration will be specified separately and need not use the application's request-scoped async session.
+  - This decision selects the asynchronous access pattern, not a concurrency guarantee or a performance claim. Verify behaviour with tests.
