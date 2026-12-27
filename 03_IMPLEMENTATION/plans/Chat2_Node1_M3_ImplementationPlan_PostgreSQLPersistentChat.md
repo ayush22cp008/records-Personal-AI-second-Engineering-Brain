@@ -4,7 +4,7 @@
 **Prepared:** 27 December 2026  
 **Chat / Node / Day:** Chat 2 / Node 1 / Day 1  
 **Milestone:** Step 1, M3 — PostgreSQL and Persistent Chat Backend  
-**Plan status:** DRAFT — for Ayush's review; implementation not authorized.  
+**Plan status:** REVISED DRAFT — Claude's four findings addressed; awaiting Ayush's technical review and explicit implementation approval.  
 **Acceptance authority:** 03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md
 
 ## 1. Objective and authorization
@@ -73,9 +73,12 @@ Proposed minimal additions:
 Choose compatible dependency versions after confirming the repository's Python runtime and existing dependency constraints. Do not add async drivers, a second ORM, Docker, or hosted database requirements without demonstrated need.
 
 Configuration:
-- Add backend-only DATABASE_URL (or equivalent structured settings if justified).
+- Add optional backend-only DATABASE_URL. Absence of DATABASE_URL must not prevent application startup or the existing health endpoint from working.
+- Create the SQLAlchemy engine/session factory lazily; do not establish a database connection during application import or health checks.
 - Store actual credentials in ignored local backend/.env; .env.example contains placeholders only.
-- Validate missing/invalid settings safely.
+- Database-backed endpoints fail safely with HTTP 503 when the database is not configured or unavailable.
+- Set SQLAlchemy engine hide_parameters=True.
+- A central SQLAlchemyError handler logs only exception class and SQLSTATE where available; never log str(exception), bound parameters, failing-row data, or a traceback that may contain private message content or credentials.
 - Never log or return the connection URL, password, or credentials.
 - Document local PostgreSQL setup, database creation, migration, run and test commands. Do not assume Docker is installed.
 
@@ -116,57 +119,74 @@ Validate exact enum, check-constraint and partial-index DDL against the selected
 
 ### 5.3 Lifecycle
 
-1. Insert user message as PENDING and commit before model generation.
-2. Atomically claim it as PROCESSING, set a new generation_attempt_id and processing_started_at, then commit.
-3. Call ModelService with the current message only and no open DB transaction.
-4. On success, in one short transaction verify the attempt token, insert the assistant response and mark the user message COMPLETED.
-5. On terminal failure, mark the user message FAILED only if the same attempt token still owns it.
-6. Assistant rows are completed outputs. Update conversation.updated_at when messages are added or state/result changes.
+1. Validate incoming text before persistence: trim leading/trailing whitespace; reject if empty after trimming; reject more than 4,000 characters. Persist the normalized trimmed text.
+2. Insert user message as PENDING and commit before model generation.
+3. Atomically claim it as PROCESSING, set a new generation_attempt_id and processing_started_at, then commit.
+4. Call ModelService with the current message only and no open DB transaction.
+5. On success, atomically transition the row to COMPLETED only if status is PROCESSING and generation_attempt_id matches the worker token; only if that conditional update returns the row, insert the assistant response in the same transaction.
+6. On terminal failure, mark the user message FAILED only if the same attempt token still owns it.
+7. Assistant rows are completed outputs. Update conversation.updated_at when messages are added or state/result changes.
+
+A PENDING row is eligible for user-triggered recovery only after it is at least 30 seconds old. This recovers a process crash or claim/database failure between the PENDING commit and PROCESSING claim without allowing immediate duplicate submissions to race the initial request.
 
 ## 6. API contract
 
-Exact JSON schemas and error mapping are finalized during design confirmation before implementation. Proposed routes:
+All JSON bodies use Pydantic request/response schemas. UUIDs are serialized as strings and timestamps as ISO-8601 UTC values. Error responses use one stable envelope:
+
+```json
+{
+  "error_code": "MESSAGE_STATE_CONFLICT",
+  "message": "This message cannot be retried in its current state.",
+  "retryable": false,
+  "message_id": "uuid-or-null",
+  "status": "COMPLETED"
+}
+```
+
+For errors unrelated to a persisted message, message_id and status are null. Never include raw provider payloads, SQL details, credentials, stack traces, or exception strings.
 
 ### 6.1 Create conversation
 POST /api/v1/conversations
-- Empty/minimal request body.
-- 201 response with id, created_at and updated_at.
+- Request: empty JSON object `{}`.
+- 201 response: `{"id":"uuid","created_at":"ISO-8601","updated_at":"ISO-8601"}`.
 - No model call.
 
 ### 6.2 List conversations
 GET /api/v1/conversations?limit=20&offset=0
-- Paginated metadata only.
-- Suggested fields: id, created_at, updated_at, message_count.
-- Never include message text, latest-message preview, snippet or generated summary.
+- Query: limit integer 1–100, default 20; offset integer >= 0, default 0.
+- 200 response: `{"items":[{"id":"uuid","created_at":"ISO-8601","updated_at":"ISO-8601","message_count":0}],"limit":20,"offset":0}`.
+- message_count is included as metadata; no message content, preview, snippet or generated summary.
 - Stable order: updated_at DESC, id DESC.
-- Validate bounded limit and non-negative offset.
 
 ### 6.3 Retrieve conversation
 GET /api/v1/conversations/{conversation_id}
-- Returns metadata and persisted messages ordered by created_at ASC, id ASC.
-- Message fields: id, role, content, status, timestamps and reply association where useful.
+- 200 response: `{"id":"uuid","created_at":"ISO-8601","updated_at":"ISO-8601","messages":[{"id":"uuid","role":"user","content":"...","status":"COMPLETED","created_at":"ISO-8601","in_reply_to_message_id":null}]}`.
+- Messages ordered by created_at ASC, id ASC. User messages expose PENDING/PROCESSING/COMPLETED/FAILED; assistant messages expose COMPLETED.
 - This is history retrieval for the application/client only. Prior messages are not sent to the LLM in M3.
-- Unknown ID returns normalized 404.
+- Unknown ID returns 404 with the standard error envelope and error_code CONVERSATION_NOT_FOUND.
 
 ### 6.4 Send chat message
 POST /api/v1/chat
-- Request: conversation_id and one bounded, non-empty message.
-- Conversation must already exist; creation is a separate endpoint.
+- Request: `{"conversation_id":"uuid","message":"text"}`.
+- message must be a string, trimmed before persistence, non-empty after trimming, and at most 4,000 characters after trimming. Invalid input returns 422 before any message row is inserted.
+- Conversation must already exist; creation is a separate endpoint. Unknown conversation returns 404 before inserting a message.
 - Persist user message first, claim it, then invoke ModelService.generate_single_turn(current_message).
-- Success returns normalized user and assistant message records.
-- If generation fails after the user row is committed, return a normalized error with the persisted user-message ID and FAILED status so it can be retried.
-- Choose exact HTTP mapping for normalized ModelError categories during design confirmation. Preserve timeout, rate-limit, provider and invalid-request distinctions.
+- 200 success response: `{"user_message":{"id":"uuid","role":"user","content":"...","status":"COMPLETED","created_at":"ISO-8601"},"assistant_message":{"id":"uuid","role":"assistant","content":"...","status":"COMPLETED","created_at":"ISO-8601","in_reply_to_message_id":"user-message-uuid"}}`.
+- If generation fails after the user row is committed, return the mapped HTTP status and standard error envelope with the persisted user-message ID and current status FAILED. retryable reflects whether the normalized model error is eligible for a user retry.
+- ModelError mapping: RATE_LIMITED → 429; TIMEOUT → 504; TRANSIENT_FAILURE → 503; CONFIGURATION_ERROR → 500; other provider/model failures → 502. Do not pass through a provider's raw HTTP status (for example, provider 401 is not application authentication failure).
+- Validation → 422; not found → 404; state conflict → 409; database unavailable → 503.
 - Never expose stack traces, raw provider payloads, credentials or private diagnostics.
 
-### 6.5 Retry
+### 6.5 Retry and recovery
 POST /api/v1/messages/{message_id}/retry
 - Operates on the existing user message; never inserts another user message.
-- FAILED is the ordinary retryable state.
-- Atomically claim, then invoke ModelService with the stored current message only.
-- Success inserts one assistant response and marks the original user message COMPLETED.
-- COMPLETED messages cannot be regenerated.
-- PROCESSING returns conflict/in-progress unless stale recovery is permitted.
-- Missing IDs return 404; assistant IDs and invalid states return clear errors.
+- FAILED is immediately eligible for retry.
+- PENDING is eligible only when created_at is at least 30 seconds old; the atomic claim changes it to PROCESSING and assigns a fresh attempt UUID.
+- PROCESSING is eligible only when its 150-second lease has expired; reclaim it atomically with a new attempt UUID.
+- A PENDING message younger than 30 seconds, active PROCESSING message, COMPLETED message, assistant message, or otherwise invalid state returns 409 with a stable error code and current status.
+- Missing message ID returns 404.
+- On success, return the same success response structure as POST /api/v1/chat. On generation failure, return the same normalized error envelope including the existing message ID.
+- Retry/recovery invokes ModelService with the stored current message only.
 
 No deletion endpoint, authentication or multi-user ownership model in M3.
 
@@ -176,52 +196,68 @@ No deletion endpoint, authentication or multi-user ownership model in M3.
 
 Use short DB transactions:
 1. Insert user message as PENDING; commit.
-2. Atomically claim PENDING/FAILED as PROCESSING with a fresh attempt UUID; commit.
+2. Atomically claim eligible PENDING/FAILED messages as PROCESSING with a fresh attempt UUID; commit.
 3. Call ModelService/Groq without a DB transaction held.
-4. Open a new transaction, verify status and attempt UUID, insert assistant row and mark user COMPLETED atomically; commit.
-5. On failure, update to FAILED only if the same attempt UUID still owns the row.
+4. On success, begin a short transaction and first execute a conditional update equivalent to:
 
-This prevents long-held locks and preserves the user message if the provider fails.
+```sql
+UPDATE messages
+SET status = 'COMPLETED'
+WHERE id = :message_id
+  AND role = 'user'
+  AND status = 'PROCESSING'
+  AND generation_attempt_id = :attempt_id
+RETURNING id;
+```
+
+If and only if this returns the row, insert the assistant response in the same transaction and commit. If no row is returned, the worker has lost ownership; it must not insert an assistant response.
+5. On failure, update to FAILED only if the same attempt UUID still owns the PROCESSING row.
+
+The conditional completion update is the fencing point. It prevents a stale worker from persisting after a newer attempt has reclaimed the lease. The assistant insert and COMPLETED transition are atomic in one transaction; a failure inserting the assistant row rolls the status transition back.
 
 ### 7.2 Atomic claim
 
-Use a PostgreSQL conditional update or equivalent transaction-safe operation:
+Use a PostgreSQL conditional UPDATE ... RETURNING or equivalent transaction-safe operation:
 - Initial send: PENDING → PROCESSING.
 - Explicit retry: FAILED → PROCESSING.
-- Stale recovery: expired PROCESSING → PROCESSING with a new attempt UUID.
+- Stale-PENDING recovery: PENDING older than 30 seconds → PROCESSING.
+- Stale PROCESSING recovery: PROCESSING with processing_started_at older than the 150-second lease → PROCESSING with a new attempt UUID.
 
-Only the worker that successfully updates/returns the row owns that attempt. If no row is updated, another request owns it or its state is ineligible.
+A claim must test the eligibility predicate in the UPDATE itself and return the claimed row. Only the request that successfully updates/returns the row owns that attempt. If no row is updated, another request owns it or its state is ineligible.
 
-### 7.3 Stale PROCESSING recovery and fencing
+### 7.3 Lease, fencing and completion ownership
 
-A process can stop after persisting PROCESSING but before saving a result. Avoid permanently stuck messages:
-- Record processing_started_at.
-- Use a lease longer than the configured ModelClient maximum total duration plus a safety margin. M2 currently caps that duration at 120 seconds; initial lease proposal is 150 seconds, subject to confirmation.
-- A retry request may reclaim expired PROCESSING using one atomic conditional update and a new generation_attempt_id.
-- Completion/failure must verify the attempt UUID. An old worker whose attempt was replaced cannot persist its response or overwrite the newer state.
-- The unique assistant-response constraint is the final persistence guard.
+- PROCESSING lease: 150 seconds, based on M2's 120-second maximum total model duration plus a 30-second safety margin.
+- PENDING recovery threshold: 30 seconds from created_at. It is intentionally shorter than the model lease because no provider request should have started before the first claim.
+- A retry request may reclaim expired PROCESSING or stale PENDING using one atomic conditional update and a new generation_attempt_id.
+- Every completion and failure update is conditional on both PROCESSING status and the matching attempt UUID.
+- Completion must perform the conditional status update first; only a returned row authorizes assistant insertion in the same transaction.
+- A worker whose token was replaced cannot persist its response or overwrite the newer state.
+- The unique partial assistant-response constraint remains the final duplicate-persistence guard.
 - This provides at-most-one persisted assistant response, not exactly-once Groq execution. A provider request may have executed even if its result was not saved.
-
-Test lease expiry and fencing with a controllable clock. Any materially different recovery design must be reviewed with Ayush before changing scope.
 
 ### 7.4 Failure windows to test
 - Failure before user-message commit: no accepted persisted message.
-- Failure after commit but before provider call: message remains recoverable.
+- Failure after PENDING commit but before initial claim: row remains recoverable; retry after 30 seconds atomically claims the same row.
+- Claim database call fails: PENDING row remains recoverable through the same thresholded path.
 - Provider error: current attempt becomes FAILED.
-- Provider succeeds but process stops before result commit: message remains PROCESSING until stale recovery; another provider call may occur.
-- Concurrent retries: only one claim wins.
-- Old attempt returns after lease takeover: fencing prevents stale persistence.
+- Provider succeeds but process stops before result commit: message remains PROCESSING until 150-second stale recovery; another provider call may occur.
+- Concurrent retries/recovery: only one claim wins.
+- Old attempt returns after lease takeover: conditional completion update returns no row, so stale response is not inserted.
 - Assistant insert or user status update fails: transaction rolls back both.
 - Unique response constraint blocks duplicate persisted assistant output.
+
+No in-process background worker or automatic retry loop is added; recovery is user-triggered through the retry endpoint.
 
 ## 8. Implementation stages and gates
 
 ### M3-S0 — Local inspection and design confirmation
 - Inspect local branch/status, Python version, dependency/test conventions, app factory, settings and environment loading.
 - Confirm local PostgreSQL availability/version and local setup path; no hosted DB or Docker assumption.
-- Confirm compatible SQLAlchemy/Alembic/Psycopg versions.
-- Finalize exact schema/constraints, HTTP schemas, error mapping and lease behavior.
-- Gate: no unresolved architectural conflict with accepted criteria.
+- Select dependency versions compatible with the verified local Python runtime and existing dependency constraints.
+- Validate the finalized schema/constraint DDL against the installed PostgreSQL version.
+- API schemas, validation, error mapping, 30-second PENDING threshold, 150-second PROCESSING lease, pagination bounds, and message_count decision are fixed in this plan.
+- Gate: local environment compatibility is verified; no unresolved architectural conflict with accepted criteria.
 
 ### M3-S1 — Database foundation and migrations
 - Add SQLAlchemy, Alembic and PostgreSQL driver.
@@ -244,12 +280,12 @@ Test lease expiry and fencing with a controllable clock. Any materially differen
 - Pass only the current message to ModelService.
 - Gate: success/failure lifecycle tests pass; preserve M2 model/provider boundary.
 
-### M3-S4 — Retry and concurrency
+### M3-S4 — Retry, recovery and concurrency
 - Add retry endpoint for existing user messages.
-- Implement FAILED claim and stale PROCESSING reclaim with lease + fencing token.
-- Enforce unique assistant response association.
-- Test simultaneous retries, stale worker completion, failure windows and transaction rollback.
-- Gate: PostgreSQL concurrency tests prove at most one persisted assistant response per user message.
+- Implement FAILED claim, stale-PENDING recovery after 30 seconds, and stale PROCESSING reclaim after the 150-second lease.
+- Enforce unique assistant response association and conditional completion fencing.
+- Test simultaneous retries/recovery, stale worker completion, PENDING commit-before-claim failure windows and transaction rollback.
+- Gate: PostgreSQL concurrency tests prove stale workers cannot persist and at most one assistant response is persisted per user message.
 
 ### M3-S5 — Regression, security and manual verification
 - Run all backend tests, including PostgreSQL integration suite.
@@ -264,13 +300,13 @@ Test lease expiry and fencing with a controllable clock. Any materially differen
 Use unit tests for deterministic service/validation logic and real PostgreSQL integration tests for constraints, migrations, transactions, locks and concurrency. SQLite is not a substitute for PostgreSQL-specific acceptance evidence.
 
 Required groups:
-1. Configuration: missing/invalid DATABASE_URL, safe errors, local .env behavior.
+1. Configuration: absent/invalid DATABASE_URL, lazy engine/connection behavior, safe 503 responses, hide_parameters=True, safe SQLAlchemy error logging, and local .env behavior.
 2. Migrations: fresh database upgrade and current schema.
 3. Conversation APIs: create, metadata-only list, pagination/order, retrieve, unknown IDs.
 4. Message integrity: role/status constraints, FKs, unique response association, ordering.
 5. Chat lifecycle: user row committed before fake ModelClient invocation; current message only; success, provider failure, timeout, empty/truncated output mapping; preserved user row.
-6. Retry: same user-message ID, no duplicate user row, completed/non-user/missing/in-progress state handling.
-7. Concurrency: simultaneous claims, unique response, stale fencing/recovery, transaction rollback.
+6. Retry/recovery: same user-message ID, no duplicate user row, FAILED retry, stale-PENDING recovery after 30 seconds, active-PENDING rejection, completed/non-user/missing/in-progress state handling.
+7. Concurrency: simultaneous claims, unique response, conditional completion fencing against stale workers, stale PROCESSING recovery, and transaction rollback.
 8. Durability: restart API process and retrieve prior conversations/messages.
 9. Regression: all existing M1/M2 tests, dev-route guard and health endpoint.
 
@@ -282,6 +318,7 @@ Inject a fake ModelClient/ModelService in automated tests; do not call Groq in a
 - Never commit .env, DB credentials, Groq keys or private database dumps.
 - .env.example contains placeholders only.
 - Do not log full prompts, assistant outputs, API keys or DATABASE_URL.
+- Set SQLAlchemy engine hide_parameters=True. Centralize SQLAlchemyError handling; log only exception class and SQLSTATE where available. Do not log exception strings, bound parameters, failing rows or tracebacks.
 - Bound request/message size and pagination.
 - Use parameterized ORM/repository operations.
 - Run migrations explicitly; do not auto-create/mutate schema at application startup.
@@ -307,26 +344,33 @@ Inject a fake ModelClient/ModelService in automated tests; do not call Groq in a
 | M3-AC5 Message persistence/integrity | Sections 5, 7, 9 |
 | M3-AC6 API contract | Section 6 |
 | M3-AC7 Persistence-first lifecycle | Sections 5.3, 7.1, 8 S3 |
-| M3-AC8 Retry | Sections 6.5, 7, 8 S4 |
+| M3-AC8 Retry and recovery | Sections 5.3, 6.5, 7, 8 S4, 9 |
 | M3-AC9 Concurrency protection | Section 7, 8 S4 |
 | M3-AC10 Errors/privacy/regression | Sections 6, 10 |
 | M3-AC11 Verification | Sections 8 S5, 9 |
 | M3-AC12 Scope discipline | Sections 1, 10, 11 |
 
-## 13. Open review points before implementation approval
+## 13. Remaining environment checks before implementation
 
-These are plan details, not changes to finalized scope:
-1. Confirm local PostgreSQL installation/version and exact setup commands.
-2. Confirm dependency versions against actual Python runtime.
-3. Confirm final response schemas and HTTP status mapping for ModelError categories.
-4. Confirm initial 150-second processing lease (or a better evidence-based value) against the maximum ModelClient duration.
-5. Confirm exact partial unique index/check-constraint DDL for chosen PostgreSQL version.
-6. Confirm pagination limits and whether message_count belongs in the list response.
+The four Claude findings have been addressed in this revision. The following checks require access to the user's actual local environment and remain M3-S0 gates rather than unresolved design choices:
 
-The user's settled decisions remain fixed: no deletion, metadata-only listing, current-message-only LLM context. Any proposed change requires explicit agreement.
+1. Confirm local PostgreSQL installation/version and exact setup commands; do not assume PostgreSQL or Docker is installed.
+2. Confirm the local Python runtime and select compatible pinned SQLAlchemy, Alembic and Psycopg versions before installing dependencies.
+3. During M3-S0, execute the proposed migration/constraint DDL against the selected PostgreSQL version and adjust only if required for compatibility, without weakening the stated invariants.
+
+Design decisions now fixed in this plan:
+- Request/response/error schemas and HTTP mapping: Section 6.
+- PENDING recovery threshold: 30 seconds.
+- PROCESSING lease: 150 seconds (M2 max total duration 120 seconds + 30-second margin).
+- Atomic claim and completion fencing: Section 7.
+- PostgreSQL partial unique index and check constraints: Section 5.2; exact DDL validation is a local compatibility check.
+- Pagination: limit 1–100, default 20; offset >= 0; metadata includes message_count.
+- DATABASE_URL optional at startup, lazy DB connections, SQLAlchemy parameter hiding, safe centralized DB error handling: Sections 4 and 10.
+
+The settled user decisions remain fixed: no deletion, metadata-only listing, current-message-only LLM context. Any proposed change to those decisions requires explicit agreement.
 
 ## 14. Implementation authorization
 
-**NOT AUTHORIZED.** This plan is ready for Ayush's technical review. Implementation may begin only after Ayush explicitly approves this plan and M3 implementation.
+**NOT AUTHORIZED.** This revised plan incorporates the approved stale-PENDING recovery scope and the four Claude review corrections. It is ready for Ayush's technical review. Implementation may begin only after Ayush explicitly approves this revised plan and M3 implementation.
 
 Until then: do not modify source code, install dependencies, create database schema, commit/push source changes, merge, or deploy.
