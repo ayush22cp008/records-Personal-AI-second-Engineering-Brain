@@ -404,3 +404,15 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Scope boundary:** Do not introduce WebSockets or streaming in the initial Step 1 implementation. Revisit them only if a concrete requirement justifies the added complexity.
 - **Rationale:** A conventional request/response API is sufficient for the initial non-streaming chat workflow and is straightforward to test and operate.
 - **Guardrail:** This selects the communication style, not the final endpoint contract, authentication strategy, CORS policy, or deployment network topology; those details remain to be designed.
+
+
+### STEP1-030 — Standardized JSON error responses across API endpoints
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; FastAPI API contract
+- **Decision:** Use a consistent JSON error-response structure across all backend API endpoints.
+- **Expected structure:** Error responses contain a stable, machine-readable error code and a clear, user-understandable message. Validation failures may additionally include structured field-level details where appropriate.
+- **HTTP semantics:** Use appropriate HTTP status codes consistently with the error category, including validation, not-found, conflict, authentication/authorization if applicable, rate limiting, and unexpected server failures.
+- **Security:** Do not expose secrets, credentials, provider internals, stack traces, or sensitive implementation details in client-facing error responses. Keep diagnostic details in appropriately protected server-side logs.
+- **Rationale:** A predictable error contract lets the frontend handle failures consistently and gives users actionable feedback.
+- **Guardrail / pending specification:** Final error envelope, error-code catalogue, status-code mapping, validation detail schema, correlation/request identifiers, and logging policy must be specified in the API contract and tested. Do not treat the illustrative example as the finalized schema.
