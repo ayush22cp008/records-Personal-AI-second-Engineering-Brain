@@ -1,6 +1,6 @@
 # Personal AI Engineering Brain — Project Decision Record
 
-**Record updated:** 27 December 2026  
+**Record updated:** 28 December 2026  
 **Status:** Step 1 — M1 and M2 accepted; overall Personal Coding Partner step remains in progress pending daily-use and public-artifact gates.  
 **Current build step:** Step 1 — Personal Coding Partner.
 
@@ -466,3 +466,25 @@ Ayush explicitly approved the revised M3 implementation plan in Chat 2 on 2026-1
 The approved plan and 12 acceptance criteria remain authoritative. Preserve no conversation deletion, metadata-only conversation listing, current-message-only LLM context, stale-PENDING recovery after 30 seconds, stale-PROCESSING recovery after the 150-second lease, attempt-token completion fencing, normalized API errors, and safe database logging.
 
 **Separate authorization boundaries:** This approval does not authorize deployment, merge, or source-code commits/pushes; each requires separate explicit approval. It does authorize beginning implementation work within the approved plan. No implementation, tests, dependency installation, database setup, or source changes are claimed as completed by this approval record.
+
+## 21. M3-S1 local environment setup and SQLAlchemy connection verification — 28 December 2026
+
+**Status:** Local PostgreSQL/dependency environment and SQLAlchemy connection through `backend/.env` are VERIFIED. The database foundation implementation remains in progress; no M3 migrations or tables have been created.
+
+Ayush manually selected PostgreSQL 19.0 on `localhost:5433` as the M3 development database, preserving the separate PostgreSQL 16 installation. The application database is `personal_ai_brain`, owned/used by role `personal_ai_app`. The user successfully authenticated with `psql` and confirmed `current_user = personal_ai_app`, `current_database = personal_ai_brain`, and port `5433`.
+
+Approved dependencies were manually added to `backend/requirements.txt` and installed in `backend/.venv`: SQLAlchemy 2.0.59, Alembic 1.20.1, and Psycopg 3.3.11 (`psycopg[binary]`). Ayush verified the versions and `pip check` returned `No broken requirements found.`
+
+The SQLAlchemy connection failure was diagnosed rather than addressed by resetting the PostgreSQL password. First, a bare `python` command selected the global Python installation and failed with `ModuleNotFoundError: No module named 'psycopg'`; subsequent commands explicitly used `..venvScriptspython.exe`. `psql` authentication succeeded, and dotenv loading confirmed `DATABASE_URL` was present. SQLAlchemy with the `.env` URL then reached PostgreSQL but failed password authentication.
+
+A hidden-password `getpass` test using SQLAlchemy `URL.create()` succeeded against the same database, proving the driver, SQLAlchemy, and PostgreSQL credentials were valid. A `make_url()` comparison showed that username, host, port, and database were correct but the password parsed from `DATABASE_URL` did not match the known-good password. One piped PowerShell here-string diagnostic also exposed a `python-dotenv` automatic path-discovery `AssertionError`; explicitly specifying `load_dotenv('.env')` corrected that diagnostic.
+
+Ayush then manually ran a local correction script that securely prompted for the known-good password, encoded it with `urllib.parse.quote(password, safe='')`, and replaced exactly one `DATABASE_URL` line in `.env`. The final test using the project virtual environment and `load_dotenv('.env', override=True)` returned `SQLAlchemy connection: SUCCESS`, database `personal_ai_brain`, user `personal_ai_app`, and port `5433`.
+
+Detailed chronology, commands, observed failures, root cause, attribution, and remaining work are recorded in `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md`.
+
+**Root cause:** the password encoded in `DATABASE_URL` did not decode to the password that authenticated through `psql` and direct `URL.create()`; special URL characters must be percent-encoded. The global-Python mismatch and here-string dotenv assertion were separate diagnostic issues.
+
+**Attribution:** Ayush ran all local commands, installed dependencies, configured the database/role and `.env`, and supplied the output. ChatGPT provided diagnostic reasoning and commands. No secrets or full connection URL are stored in the records.
+
+**Next authorized action:** implement the database foundation within M3-S1: optional `DATABASE_URL` application configuration, lazy SQLAlchemy engine/session lifecycle, ORM base and models, Alembic configuration, and initial migration. Then verify the fresh PostgreSQL schema and integration-test setup. No source commit/push, merge, or deployment is authorized by this status update.
