@@ -488,3 +488,40 @@ Detailed chronology, commands, observed failures, root cause, attribution, and r
 **Attribution:** Ayush ran all local commands, installed dependencies, configured the database/role and `.env`, and supplied the output. ChatGPT provided diagnostic reasoning and commands. No secrets or full connection URL are stored in the records.
 
 **Next authorized action:** implement the database foundation within M3-S1: optional `DATABASE_URL` application configuration, lazy SQLAlchemy engine/session lifecycle, ORM base and models, Alembic configuration, and initial migration. Then verify the fresh PostgreSQL schema and integration-test setup. No source commit/push, merge, or deployment is authorized by this status update.
+
+## 22. M3-S1 acceptance and Chat 2 closure — 28 December 2026
+
+Ayush explicitly accepted **M3-S1 — Database Foundation and Initial Migration** on 2026-12-28 after reviewing the implementation and verification evidence. The formal acceptance record is `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`.
+
+### Acceptance evidence (user-executed local checks)
+
+- Full backend test suite: **54 passed, 1 warning**.
+- Dedicated `tests/test_db_foundation.py`: **6 passed, 1 warning**.
+- `git diff --check`: clean.
+- Alembic `upgrade head` executed successfully against the isolated PostgreSQL 19 test database `personal_ai_brain_test` at `localhost:5433`; Alembic version verified as `0001_initial`.
+- Manual PostgreSQL inspection verified `conversations`, `messages`, their expected columns/nullability, primary/foreign/check constraints, and six indexes, including the partial unique assistant-reply index.
+- Health endpoint verified with `DATABASE_URL` removed from the temporary process environment: HTTP 200, `{"status":"ok"}`.
+- Final Git review showed expected modified/untracked S1 files, ignored Python cache directories, and no whitespace errors.
+
+### Database separation — do not conflate test and development databases
+
+- PostgreSQL 19.0 remains selected on `localhost:5433`; PostgreSQL 16 remains untouched.
+- `personal_ai_brain_test`, owned by `personal_ai_app`, was created specifically for isolated testing and now contains the S1 migration/schema.
+- Main development database `personal_ai_brain` was **not migrated** and remains without the M3-S1 application tables. Its migration is a later controlled action; never assume the test migration populated the main database.
+- No test data is to be copied into the main database.
+
+### Chat and calendar-day tracking
+
+- Chat 2 was closed by Ayush on 2026-12-28. No further M3-S2 work is to be performed until the next session.
+- Node 1 continues; chat closure does not reset the node.
+- Project days are counted by calendar date: 2026-12-26 = Day 1; 2026-12-27 = Day 2; 2026-12-28 = Day 3; 2026-12-29 = Day 4. Sessions/chats do not independently increment or reset the day count.
+- Next session: Chat 3 / Node 1 / Day 4, resume at M3-S2.
+
+### Current stage state and authorization boundaries
+
+- M1: accepted and closed.
+- M2: accepted, closed, and merged.
+- M3-S1: accepted and closed.
+- M3-S2: next stage; not started/completed. Resume with planning and implementation preparation under the already-approved M3 plan. This note does not represent M3-S2 acceptance or a new scope expansion.
+- M3 overall and Step 1 overall remain in progress. Deployment and source-code commit/push/merge remain separately gated by explicit approval.
+- All local commands and manual database inspections above were executed by Ayush; ChatGPT provided review and command guidance. No secrets or connection strings are recorded.
