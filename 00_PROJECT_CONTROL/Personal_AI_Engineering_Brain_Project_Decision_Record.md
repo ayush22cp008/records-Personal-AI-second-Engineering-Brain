@@ -413,3 +413,16 @@ Post-merge comparison showed `main` ahead of the feature branch by one commit an
 **Current state:** M1 accepted/closed; M2 accepted/closed/merged; overall Step 1 still in progress. The remaining Step 1 gates are 1–2 weeks of daily use on real web-development work and the public README/demo artifact.
 
 **Authorization boundary:** The M2 merge does not authorize deployment or M3 implementation. Before M3, prepare and review its scope/plan and obtain Ayush's explicit approval. Do not begin M3 implementation before that approval.
+
+
+## 17. M3 acceptance criteria finalized — 27 December 2026
+
+Ayush finalized the M3 scope decisions in Chat 2:
+- Conversation deletion: excluded (neither soft delete nor permanent delete).
+- Conversation listing: metadata only; no message preview/content.
+- LLM context: current user message only; prior conversation messages are not sent to Groq in M3.
+- Additional requirements: none.
+
+The resulting 12-criterion acceptance contract is recorded in `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`. It covers PostgreSQL configuration, SQLAlchemy separation, Alembic migrations, conversation/message persistence, API contract, persistence-first lifecycle, retry, concurrency/duplicate protection, safe errors/privacy, testing, and scope discipline.
+
+**Clarification:** M3 is a milestone within Step 1 — Personal Coding Partner. It does not waive Step 1's separate daily-use and public-artifact completion gates. M3 acceptance criteria are finalized, but the detailed implementation plan and Ayush's explicit implementation approval are still required. No M3 implementation, merge, or deployment is authorized by this criteria decision.
