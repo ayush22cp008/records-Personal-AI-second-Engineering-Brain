@@ -273,3 +273,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Define session lifetime, transaction boundaries, connection pooling, and cleanup during implementation design.
   - Alembic remains the schema migration tool; its migration execution configuration will be specified separately and need not use the application's request-scoped async session.
   - This decision selects the asynchronous access pattern, not a concurrency guarantee or a performance claim. Verify behaviour with tests.
+
+
+### STEP1-021 — Explicit, short-lived database transactions
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; backend persistence and transaction handling
+- **Decision:** Use explicit transaction boundaries for database writes and keep database transactions short-lived.
+- **Expected behaviour:**
+  - Group related database writes that must succeed or fail together into one transaction.
+  - Commit only after the complete database operation succeeds; roll back on failure.
+  - Do not hold a database transaction or checked-out connection while waiting for the Groq model API response.
+  - Keep transaction ownership and boundaries clear in the application/service layer.
+  - Handle persistence failures explicitly; do not report an exchange as successfully saved if its database commit failed.
+- **Rationale:** Short transactions reduce unnecessary connection and lock holding, while explicit commit/rollback behaviour protects database consistency.
+- **Guardrail / pending specification:** The exact chat persistence sequence, treatment of a user message when model generation fails, recovery when model generation succeeds but persistence fails, idempotency/concurrency handling, and transaction boundaries for each endpoint must be designed and tested. This decision does not by itself settle those policies.
