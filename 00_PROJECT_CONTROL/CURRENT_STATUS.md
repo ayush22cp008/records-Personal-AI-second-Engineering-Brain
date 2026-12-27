@@ -24,9 +24,11 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. M2 remains accepted, closed, and merged into `main`; preserve its implementation report, acceptance record, and PR #1 as the evidence trail.
-2. M3's revised acceptance criteria and implementation plan have been updated after Ayush approved stale-PENDING recovery and the four Claude review corrections.
-3. Await Ayush's review and explicit approval of the revised M3 implementation plan. M3 implementation remains NOT AUTHORIZED / NOT STARTED. Deployment remains separately unauthorized.
+1. M3-S1 local environment setup is complete: PostgreSQL 19.0 on `localhost:5433`, database `personal_ai_brain`, and role `personal_ai_app` are verified.
+2. SQLAlchemy 2.0.59, Alembic 1.20.1, and Psycopg 3.3.11 are installed in `backend/.venv`; `pip check` passed.
+3. SQLAlchemy successfully connected through the corrected `backend/.env` `DATABASE_URL`. Detailed troubleshooting and manual evidence are recorded in `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md`.
+4. Continue M3-S1 with application database configuration, lazy engine/session lifecycle, ORM base/models, Alembic initialization, and the initial migration.
+5. M3 is not complete: no M3 tables/migrations, persistence APIs, or PostgreSQL integration tests are claimed. Deployment, merge, and source-code commits/pushes remain separately gated.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
@@ -82,3 +84,13 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Formal approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md` (records commit `d98d6db2e8190750fb41cf14a7279bc06fb2ca6a`).
 - **Status:** M3 implementation APPROVED TO BEGIN. Start at M3-S0: inspect local repository/runtime and verify PostgreSQL availability/version and dependency compatibility. Do not assume PostgreSQL or Docker is installed.
 - Approval does not authorize deployment, merge, or source-code commits/pushes; those remain separately gated by explicit approval. No M3 source implementation or environment changes are claimed as completed yet.
+
+## M3-S1 local environment verification — 28 December 2026
+- Ayush selected PostgreSQL 19.0 at `localhost:5433` as the M3 local database; PostgreSQL 16 was left unchanged.
+- Ayush verified `psql` authentication as `personal_ai_app` to `personal_ai_brain` and confirmed port `5433`.
+- Ayush installed and verified SQLAlchemy 2.0.59, Alembic 1.20.1, and Psycopg 3.3.11 in `backend/.venv`; `pip check` reported no broken requirements.
+- Troubleshooting identified two distinct issues: bare `python` selected global Python rather than `backend/.venv`, and the password parsed from `.env` `DATABASE_URL` did not match the known-good password.
+- A direct SQLAlchemy `URL.create()` test with a hidden password prompt succeeded. A local correction script then percent-encoded the password with `urllib.parse.quote(..., safe='')` and updated exactly one `DATABASE_URL` entry.
+- Final SQLAlchemy connection through `.env` succeeded and returned database `personal_ai_brain`, user `personal_ai_app`, port `5433`.
+- Full chronology and command evidence: `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md`.
+- **Boundary:** Environment setup and connectivity are verified; application DB configuration, ORM models, Alembic migration, tables, APIs, and integration tests remain incomplete. All local command execution is attributed to Ayush; ChatGPT provided diagnostic guidance.
