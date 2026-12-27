@@ -10,12 +10,12 @@
 **Approval Reference:** `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone2_ModelClientAndGroqIntegration.md`
 **Plan Reference:** `03_IMPLEMENTATION/plans/Chat2_Node1_M2_ImplementationPlan_ModelClientGroq.md`
 **Source Branch:** `feat/m2-modelclient-groq` (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq)
-**Commit History:** `86a441c` -> `d7fff04` -> `3b3c212` -> `e2d08285fcc4298733000697f3f635f4e7607fe3`
+**Commit History:** `86a441c` -> `d7fff04` -> `3b3c212` -> `7449b01444c2be3098425e518211f99e3a658603`
 **Status:** READY FOR REVIEW & AYUSH MANUAL VERIFICATION (not marked accepted)
 
 ## 1. Groq SDK Version & Parameter Support
 
-- **Installed Groq SDK:** `groq==0.37.1` (declared `groq>=0.18,<1.0` in `backend/requirements.txt`).
+- **Installed Groq SDK:** `groq==0.37.1` (pinned `groq==0.37.1` in `backend/requirements.txt`).
 - **Selected model:** `openai/gpt-oss-120b` (only approved shared model; no routing or second provider).
 - **Supported request parameters used:** `groq 0.37.1` supports `chat.completions.create(..., model=..., messages=..., max_completion_tokens=..., reasoning_effort=..., timeout=...)` for `openai/gpt-oss-120b`. Deprecated `max_tokens` is not used.
 - **SDK retries disabled:** `groq.Groq(..., max_retries=0)` so all retry decisions remain strictly adapter-owned.
@@ -59,12 +59,12 @@ Command executed in `backend/.venv`:
 ``powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ``
-Result: **`47 passed, 1 warning in 0.70s`** (exit code `0`).
+Result: **`48 passed, 1 warning in 0.63s`** (exit code `0`).
 
 Breakdown:
 - `tests/test_config.py` (16 tests): defaults (`openai/gpt-oss-120b`, `2048`, `medium`, `90.0`, `2`, `30.0`, `30.0`) + rejection of invalid/non-finite/over-ceiling values.
 - `tests/test_dev_route.py` (6 tests): `POST /api/v1/dev/model-check` disabled (404) outside `APP_ENV=development`; enabled in development; safe `ModelError` mapping.
-- `tests/test_groq_adapter.py` (20 tests): success+usage, `max_completion_tokens` (no `max_tokens`), `reasoning_effort`, empty/truncated output, transient 500 retry, `Retry-After` numeric & HTTP-date on 429 and 5xx, `Retry-After > 30s` immediate stop, total-duration stop before sleep, per-attempt timeout clamping, connection/rate-limit/timeout exhaustion, 401/403/400/404/422 no-retry + no secret leak.
+- `tests/test_groq_adapter.py` (21 tests; includes `test_5xx_http_date_retry_after_under_cap_retries`): success+usage, `max_completion_tokens` (no `max_tokens`), `reasoning_effort`, empty/truncated output, transient 500 retry, `Retry-After` numeric & HTTP-date on 429 and 5xx, `Retry-After > 30s` immediate stop, total-duration stop before sleep, per-attempt timeout clamping, connection/rate-limit/timeout exhaustion, 401/403/400/404/422 no-retry + no secret leak.
 - `tests/test_health.py` (1 test): `GET /api/v1/health` returns HTTP 200 `{"status":"ok"}`.
 - `tests/test_prompts_service.py` (4 tests): role separation, empty message rejection, approved model/config/`reasoning_effort` propagation, normalized `INVALID_REQUEST`.
 
@@ -73,7 +73,7 @@ Non-blocking warning: `StarletteDeprecationWarning` from `fastapi.testclient` re
 ## 5. Repository References
 
 - **Source branch:** https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/feat/m2-modelclient-groq
-- **Latest source commit:** `e2d08285fcc4298733000697f3f635f4e7607fe3`
+- **Latest source commit:** `7449b01444c2be3098425e518211f99e3a658603`
 - **Records repository:** https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain (`main`)
 
 **Do not merge, deploy, start M3, or mark M2 accepted. Pending Ayush review and real local Groq verification.**
