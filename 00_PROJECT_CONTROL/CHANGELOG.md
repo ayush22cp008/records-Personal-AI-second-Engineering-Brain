@@ -52,3 +52,13 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Plan maps all 12 finalized M3 acceptance criteria to verified M2 source baseline, architecture, proposed PostgreSQL schema, API contracts, persistence-first lifecycle, retry/concurrency/fencing design, staged gates and PostgreSQL integration tests.
 - Open review points are documented. User decisions (no deletion, metadata-only listing, current-message-only LLM context) remain unchanged.
 - Plan is draft only; M3 implementation remains not authorized/not started. No source code, dependencies, database, commit/push, merge or deployment changed.
+
+
+## M3 Claude review corrections and recovery-scope approval — 27 December 2026
+- Ayush explicitly approved stale-PENDING recovery as an M3 requirement: a PENDING user message at least 30 seconds old can be atomically reclaimed through the existing retry endpoint. No background worker or automatic retry loop is introduced.
+- Revised M3-AC8 and the M3 implementation plan to distinguish FAILED retry, stale-PENDING recovery (30 seconds), and stale-PROCESSING recovery (150-second lease).
+- Corrected completion fencing: conditional PROCESSING-to-COMPLETED update matching the generation attempt token must succeed before assistant insertion in the same transaction.
+- Finalized API request/response/error contracts, pre-persistence trimming/empty validation/4,000-character maximum, and normalized HTTP status mapping.
+- Defined optional DATABASE_URL/lazy connection behavior, safe 503 handling, SQLAlchemy hide_parameters=True, and database-error logging that excludes exception strings and tracebacks.
+- Preserved no-deletion, metadata-only listing, and current-message-only model context.
+- Revised plan remains for Ayush's review; M3 implementation is NOT AUTHORIZED / NOT STARTED. Local PostgreSQL/runtime compatibility checks remain M3-S0 gates.
