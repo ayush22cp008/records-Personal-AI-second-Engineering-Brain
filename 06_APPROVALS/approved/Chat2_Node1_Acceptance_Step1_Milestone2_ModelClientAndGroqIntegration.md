@@ -40,3 +40,17 @@ The automated test result and live local Groq request were reported by Ayush fro
 - Existing architecture, provider, privacy, and security decisions remain unchanged.
 
 **Authority:** Ayush is the final project authority. This record documents his explicit M2 acceptance on 27 December 2026.
+
+
+## Post-acceptance merge record (27 December 2026)
+
+After accepting M2, Ayush merged the implementation into the source repository's `main` branch through [PR #1](https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/1).
+
+- GitHub PR state: **CLOSED / MERGED**.
+- Base: `main`; head: `feat/m2-modelclient-groq`.
+- Head commit: `64e200f0abeb9368ec6157de39e75a1477b151a0`.
+- Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
+- 7 commits and 18 changed files merged.
+- Post-merge comparison confirmed `main` contains the complete M2 feature-branch history; direct fetch confirmed key M2 implementation files are present on `main`.
+
+This records the merge only; it does not change the original acceptance evidence or claim a post-merge CI run. Deployment and M3 remain separately unauthorized. M3 requires its own scope review and Ayush's explicit approval.
