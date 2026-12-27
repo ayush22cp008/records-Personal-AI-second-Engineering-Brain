@@ -288,3 +288,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Handle persistence failures explicitly; do not report an exchange as successfully saved if its database commit failed.
 - **Rationale:** Short transactions reduce unnecessary connection and lock holding, while explicit commit/rollback behaviour protects database consistency.
 - **Guardrail / pending specification:** The exact chat persistence sequence, treatment of a user message when model generation fails, recovery when model generation succeeds but persistence fails, idempotency/concurrency handling, and transaction boundaries for each endpoint must be designed and tested. This decision does not by itself settle those policies.
+
+
+### STEP1-022 — SQLAlchemy connection pooling
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; PostgreSQL connection lifecycle
+- **Decision:** Use SQLAlchemy's built-in connection pooling for database connections, with configurable pool settings.
+- **Expected behaviour:**
+  - Reuse connections through the SQLAlchemy engine pool rather than opening a new database connection for every request.
+  - Configure pool size, overflow, timeout, and related settings through environment-specific application configuration where supported.
+  - Ensure request-scoped sessions are closed and checked-out connections are returned to the pool after use.
+  - Dispose of the engine cleanly during application shutdown.
+  - Choose conservative defaults for local development and configure hosted settings according to the selected database provider's connection limits.
+- **Rationale:** Built-in pooling provides a standard way to manage connection reuse and lifecycle while allowing configuration to reflect local and hosted database capacity.
+- **Guardrail:** Exact pool values and any production-specific pooling strategy remain open until deployment topology and provider connection limits are known. Do not assume a particular pool size or claim performance improvements without measurement.
