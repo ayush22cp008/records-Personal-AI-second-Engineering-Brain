@@ -350,3 +350,17 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   6. On model failure, retain the user message and return a clear failure response; do not create a successful assistant message for the failed attempt.
 - **Rationale:** A provider timeout or temporary failure should not silently discard the user's submitted message.
 - **Guardrails / pending specification:** Define message/request status representation if needed, retry semantics, idempotency keys or another duplicate-prevention mechanism, concurrent requests within one conversation, and recovery when the provider may have completed a request but the client timed out. Ensure retries do not accidentally duplicate user messages or assistant responses. The exact API contract and UI treatment of unanswered messages remain to be specified and tested.
+
+
+### STEP1-026 — Bounded automatic retries and user-initiated retry
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; model-provider request reliability
+- **Decision:** For eligible transient model-provider failures, perform at most two automatic retries after the initial request. Respect the provider's `Retry-After` guidance. If the required wait exceeds 30 seconds, stop automatic retrying and return a clear error rather than holding the request open for that wait.
+- **Retry classification:**
+  - Retry eligible temporary provider/server failures, timeouts, and rate limits within the configured limits.
+  - Do not automatically retry authentication failures or invalid requests.
+  - After an unsuccessful attempt, allow the user to initiate a manual retry.
+  - Manual retries must reuse the original persisted user message or its stable request identity; they must not create duplicate user messages.
+- **Rationale:** Bounded retries can recover from temporary provider issues while limiting excessive waits and repeated requests.
+- **Guardrails / pending specification:** Define the exact retryable status/error classification, exponential or other backoff policy, jitter, timeout values, handling of provider-specific retry metadata, and how to distinguish a provider-completed request from a client-side timeout. Automatic retry limits do not guarantee exactly-once model execution; idempotency and duplicate-response safeguards must be designed separately. The 30-second threshold is the maximum acceptable provider-directed wait for an automatic retry, not a general request timeout.
