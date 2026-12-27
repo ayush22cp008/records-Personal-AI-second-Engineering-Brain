@@ -454,3 +454,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **State areas:** Current conversation, conversation list, displayed messages, loading/submission state, retry state, and API error state.
 - **Rationale:** The initial application does not yet justify adding a separate state-management dependency. Built-in primitives keep the initial frontend simpler and easier to maintain.
 - **Guardrail:** Choose the appropriate primitive based on actual state ownership and update complexity. Avoid placing all application state in one global Context. Reconsider a dedicated library only if demonstrated complexity or requirements justify it; no Redux or Zustand dependency is approved for the initial implementation.
+
+
+### STEP1-034 — Native Fetch API through a centralized frontend API client
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; Next.js to FastAPI HTTP communication
+- **Decision:** Use the native Fetch API for frontend HTTP requests and route those requests through a centralized API client rather than scattering direct fetch calls throughout UI components.
+- **Centralized client responsibilities:** Resolve the backend base URL from environment configuration, apply common headers, serialize JSON requests, parse responses, normalize API errors, and provide consistent request handling. Use request cancellation where appropriate through `AbortController`.
+- **Rationale:** Native Fetch provides the required HTTP functionality without introducing an additional HTTP-client dependency. A centralized client keeps transport and error-handling behaviour consistent across the frontend.
+- **Guardrails / pending specification:** Define typed request/response contracts, timeout and cancellation behaviour, base-URL configuration, and handling of network errors versus HTTP error responses during API design. Do not assume Fetch automatically rejects on non-2xx HTTP status codes; the client must check and handle response status explicitly.
