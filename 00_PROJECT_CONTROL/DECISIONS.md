@@ -477,3 +477,20 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Keep application-specific components separate from reusable UI primitives.
   - Verify compatibility of selected shadcn/ui components with the chosen Next.js and Tailwind CSS 4 setup.
   - Define the final design tokens, theme behaviour, responsive breakpoints, and accessibility requirements in the UI specification.
+
+### STEP1-036 — Initial chat interface behaviours
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; frontend chat experience
+- **Decision:** The initial chat interface will support the following behaviours:
+  1. **New Chat:** Create a new conversation.
+  2. **Sidebar:** Display saved conversations, newest first.
+  3. **Select conversation:** Load the selected conversation and its previous messages.
+  4. **Send message:** Display the user's message immediately with a loading state while the backend processes it.
+  5. **Retry:** Allow retrying an unsuccessful response without duplicating the persisted user message.
+  6. **Delete:** Delete a conversation only after user confirmation.
+  7. **Rename:** Allow the user to rename a conversation.
+  8. **Responsive layout:** Collapse the sidebar into a mobile-friendly navigation drawer on smaller screens.
+- **Persistence distinction:** Immediate/optimistic display in the frontend does not establish that a message was successfully persisted. The UI must reconcile its optimistic state with the backend's confirmed result and communicate failures accurately.
+- **Rationale:** These behaviours cover the essential saved-chat workflow while keeping the initial interface familiar and usable across screen sizes.
+- **Guardrails / pending specification:** Define loading, empty, error, retry, deletion, rename, and optimistic-update states in the UI/API specifications. Ensure retry reuses the original message identity/idempotency key. Define accessible keyboard and screen-reader behaviour during detailed UX design. This approval does not imply that the interface has been implemented or tested.
