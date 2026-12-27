@@ -69,3 +69,15 @@ Important project-level changes for **Personal AI Engineering Brain**.
 - Added formal approval record: `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md` (commit `d98d6db2e8190750fb41cf14a7279bc06fb2ca6a`).
 - M3 implementation is approved to begin at M3-S0 (local source/runtime inspection and PostgreSQL/dependency compatibility verification).
 - Deployment, merge, and source-code commits/pushes remain separately unauthorized pending explicit approval. No implementation or test completion is implied.
+
+
+## 2026-12-28 — M3-S1 local environment setup and connection verification
+
+- Ayush selected PostgreSQL 19.0 on `localhost:5433` for M3 and preserved the existing PostgreSQL 16 installation.
+- Created/configured local database `personal_ai_brain` and application role `personal_ai_app`; Ayush verified login through `psql` and confirmed the active database/user/port.
+- Ayush manually pinned and installed SQLAlchemy 2.0.59, Alembic 1.20.1, and Psycopg 3.3.11 in `backend/.venv`; package verification succeeded and `pip check` reported no broken requirements.
+- Diagnosed the initial SQLAlchemy failures: global Python was invoked instead of the project virtual environment; after correcting the interpreter, `.env` authentication still failed because the parsed password did not match the known-good PostgreSQL password.
+- Isolated the URL issue using a secure `getpass` + SQLAlchemy `URL.create()` test, which succeeded, and a `make_url()` password comparison, which returned false without exposing the password.
+- Ayush corrected the `.env` `DATABASE_URL` using `urllib.parse.quote(password, safe='')`; the final SQLAlchemy connection through `.env` succeeded and confirmed database `personal_ai_brain`, user `personal_ai_app`, and port `5433`.
+- Added detailed manual troubleshooting and evidence to `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md` and updated M3 plan/acceptance status, Project Decision Record, and CURRENT_STATUS.
+- **Scope boundary:** No source implementation, Alembic migration, M3 table/schema creation, persistence API, or PostgreSQL integration test is claimed complete. No source commit/push, merge, or deployment was performed.
