@@ -2,6 +2,28 @@
 
 Current completed, active, and next status for **Personal AI Engineering Brain**.
 
+
+## Latest authoritative status — 28 December 2026 (Chat 2 closed; Project Day 3)
+
+This section supersedes any earlier active/next-state wording in this file. Historical entries below are retained as chronology.
+
+- **Chat 2:** CLOSED by Ayush on 2026-12-28. Work stopped for the day; do not continue M3-S2 until the next session.
+- **Node:** Node 1 continues; closing a chat does not reset the node.
+- **Project-day rule:** Count by calendar dates, not sessions or chat numbers. 2026-12-26 = Day 1; 2026-12-27 = Day 2; 2026-12-28 = Day 3. The next calendar date, 2026-12-29, is Day 4.
+- **M1:** Accepted and closed.
+- **M2:** Accepted, closed, and merged.
+- **M3-S1 — Database Foundation and Initial Migration:** explicitly ACCEPTED by Ayush on 2026-12-28. Formal acceptance is recorded in `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`.
+- **M3-S2:** Not started / not completed. It is the next stage to resume. No M3-S2 implementation approval or completion is implied by this handoff.
+- **PostgreSQL 19 local setup:** `localhost:5433`; application role `personal_ai_app`.
+  - Main development DB `personal_ai_brain`: remains untouched by the S1 migration and is still without the M3-S1 application tables.
+  - Isolated test DB `personal_ai_brain_test`: created specifically for testing; initial Alembic migration applied successfully. Verified tables: `conversations`, `messages`, `alembic_version`; version `0001_initial`. Schema columns, constraints, foreign keys, and six indexes were inspected manually.
+  - PostgreSQL 16 remains installed and unchanged.
+- **M3-S1 evidence reported by Ayush:** full backend suite 54 passed / 1 warning; dedicated database foundation suite 6 passed / 1 warning; `git diff --check` clean; Alembic migration succeeded against the isolated test DB; schema inspection succeeded; `GET /api/v1/health` returned HTTP 200 and `{"status":"ok"}` with `DATABASE_URL` absent in a temporary process.
+- Final source Git review showed only expected S1 files modified/untracked; Python cache directories were ignored. No source commit, push, PR, merge, or deployment was performed as part of S1.
+- **Important database boundary:** The test DB is migrated; the main development DB is not. Applying the reviewed migration to `personal_ai_brain` is a later controlled step, after review and at the appropriate implementation stage. Do not imply the main DB already contains tables.
+- **Next session:** Chat 3 / Node 1 / Project Day 4 (calendar date 2026-12-29), resume with M3-S2 planning/implementation preparation. Preserve all approved M3 architecture and acceptance criteria. Do not reset project day or node.
+- **Overall Step 1:** remains in progress; M3 as a whole is not complete. Deployment and source commits/pushes remain separately gated by explicit approval.
+
 ## Completed
 - Records repository initialized on GitHub on the default `main` branch, with the approved directory structure tracked.
 - The source repository exists separately from the records repository; source code and project records remain separate.
