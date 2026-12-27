@@ -429,3 +429,18 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Generated endpoint descriptions, request/response schemas, validation constraints, and documented response status codes based on the implemented API definitions.
 - **Maintenance expectation:** Keep route descriptions, Pydantic request/response models, and documented error responses aligned with actual API behaviour. Treat generated documentation as part of API implementation and verification.
 - **Guardrail:** This selects the documentation approach, not public exposure of interactive API documentation in production. Production access to documentation routes must be decided as part of deployment/security configuration.
+
+
+### STEP1-032 — Version the initial backend API under /api/v1/
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; FastAPI HTTP API
+- **Decision:** Prefix the initial backend API routes with `/api/v1/`.
+- **Examples:**
+  - `POST /api/v1/chat`
+  - `GET /api/v1/conversations`
+  - `POST /api/v1/conversations`
+  - `GET /api/v1/conversations/{id}`
+  - `DELETE /api/v1/conversations/{id}`
+- **Rationale:** An explicit version prefix provides a controlled path for future API contract changes while keeping the initial API straightforward.
+- **Guardrail:** This approves the initial version prefix and illustrative route names, not the complete API contract. Exact endpoint semantics, schemas, status codes, authentication, and compatibility policy remain to be specified and tested.
