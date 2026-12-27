@@ -379,3 +379,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
   - Reject reuse of the same key with a materially different conversation or message payload using a clear conflict response.
 - **Rationale:** Network retries and client timeouts can cause the same request to be delivered more than once. Idempotency prevents duplicate persistence for repeated submissions.
 - **Guardrails / pending specification:** Define key retention, uniqueness scope, database constraints, payload comparison, in-progress request behaviour, response replay semantics, and recovery after a process restart. Idempotency protects persistence from duplicate submissions; it does not guarantee exactly-once execution by the external model provider.
+
+
+### STEP1-028 — Sequential message processing within each conversation
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; concurrent chat requests
+- **Decision:** Process message-generation requests sequentially within each conversation. At most one generation request may be active for a given conversation; a subsequent message submission must wait until the earlier request has reached a terminal outcome before its generation begins.
+- **Concurrency boundary:** Requests for different conversations may be processed independently, subject to application and provider capacity.
+- **Rationale:** Sequential processing preserves a predictable message order and ensures a later request does not build model context while an earlier exchange is still unresolved.
+- **Guardrails / pending specification:** Define how waiting requests are represented, bounded, cancelled, and recovered after process restarts; how failed earlier requests affect later queued messages; and how ordering is enforced across multiple backend workers/instances. An in-process lock alone is insufficient for a multi-instance deployment; the production-safe coordination mechanism must be selected and tested before hosted deployment. Do not imply durable queueing has been implemented merely by approving sequential behaviour.
