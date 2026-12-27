@@ -51,3 +51,10 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Direct post-merge fetch confirmed the M2 Groq adapter and development-only model-check route are present on `main`.
 - No GitHub Actions workflow runs were returned for the merge commit; this record does not claim a post-merge CI run.
 - **Authorization boundary:** M2 merge is complete. Deployment and M3 implementation have not been authorized. M3 requires its own scope review and explicit approval from Ayush.
+
+
+## M3 acceptance criteria finalized — 27 December 2026
+- Ayush finalized M3 scope decisions: no conversation deletion; conversation listing returns metadata only; LLM receives only the current user message, not prior conversation history; no additional requirements.
+- The 12-criterion acceptance contract is recorded at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`.
+- M3 is a milestone within Step 1 (Personal Coding Partner), not a declaration that Step 1 is complete. Daily-use and public README/demo gates remain separately tracked.
+- **Status:** criteria finalized; implementation plan and explicit implementation approval are still pending. No M3 source implementation is authorized or started. Deployment remains separately unauthorized.
