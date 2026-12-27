@@ -21,11 +21,11 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 ## Active
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
-- Milestone 2 — ModelClient and Groq Integration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Acceptance record: `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`.
+- Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. M2 is closed. Keep its implementation report and acceptance record as the evidence trail.
-2. Do not merge the M2 feature branch, deploy, or begin M3 without separate explicit authorization and approval.
+1. M2 is accepted, closed, and merged into `main`; keep its implementation report, acceptance record, and PR #1 as the evidence trail.
+2. Before M3, review and prepare its scope/implementation plan for Ayush's explicit approval. Do not begin M3 implementation until that approval is given. Deployment remains separately unauthorized.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
@@ -41,3 +41,13 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 - Preserve approved decisions. Reopen them only with new technical evidence or a material requirement change.
 - Use VERIFIED / INFERRED / UNKNOWN where appropriate. Never claim implementation, tests, or deployment succeeded without evidence.
 - Update existing records rather than creating duplicates. Chat 1's existing handoff remains the continuity record for the previous chat.
+
+
+## Merge verification — 27 December 2026
+- Ayush merged PR #1, **M2: ModelClient and Groq Integration**, from `feat/m2-modelclient-groq` into `main`.
+- GitHub confirms PR #1 is closed and merged; merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
+- PR head: `64e200f0abeb9368ec6157de39e75a1477b151a0`; base before merge: `33e169a948d0f9795b349e95b4824f20562c3bfb`.
+- The merge contains 7 commits and 18 changed files. A post-merge comparison confirms `main` includes the complete feature-branch history (0 commits behind; 1 merge commit ahead of the feature branch).
+- Direct post-merge fetch confirmed the M2 Groq adapter and development-only model-check route are present on `main`.
+- No GitHub Actions workflow runs were returned for the merge commit; this record does not claim a post-merge CI run.
+- **Authorization boundary:** M2 merge is complete. Deployment and M3 implementation have not been authorized. M3 requires its own scope review and explicit approval from Ayush.
