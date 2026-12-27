@@ -416,3 +416,16 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Security:** Do not expose secrets, credentials, provider internals, stack traces, or sensitive implementation details in client-facing error responses. Keep diagnostic details in appropriately protected server-side logs.
 - **Rationale:** A predictable error contract lets the frontend handle failures consistently and gives users actionable feedback.
 - **Guardrail / pending specification:** Final error envelope, error-code catalogue, status-code mapping, validation detail schema, correlation/request identifiers, and logging policy must be specified in the API contract and tested. Do not treat the illustrative example as the finalized schema.
+
+
+### STEP1-031 — FastAPI-generated OpenAPI documentation
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; backend API documentation
+- **Decision:** Use FastAPI's built-in OpenAPI schema generation and interactive API documentation.
+- **Expected documentation surfaces:**
+  - Swagger UI at the FastAPI `/docs` route.
+  - ReDoc at the FastAPI `/redoc` route.
+  - Generated endpoint descriptions, request/response schemas, validation constraints, and documented response status codes based on the implemented API definitions.
+- **Maintenance expectation:** Keep route descriptions, Pydantic request/response models, and documented error responses aligned with actual API behaviour. Treat generated documentation as part of API implementation and verification.
+- **Guardrail:** This selects the documentation approach, not public exposure of interactive API documentation in production. Production access to documentation routes must be decided as part of deployment/security configuration.
