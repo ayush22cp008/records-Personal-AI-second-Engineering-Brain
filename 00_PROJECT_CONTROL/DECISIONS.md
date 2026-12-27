@@ -494,3 +494,13 @@ _Note: This file is the primary project-level decision log. Do not create a sepa
 - **Persistence distinction:** Immediate/optimistic display in the frontend does not establish that a message was successfully persisted. The UI must reconcile its optimistic state with the backend's confirmed result and communicate failures accurately.
 - **Rationale:** These behaviours cover the essential saved-chat workflow while keeping the initial interface familiar and usable across screen sizes.
 - **Guardrails / pending specification:** Define loading, empty, error, retry, deletion, rename, and optimistic-update states in the UI/API specifications. Ensure retry reuses the original message identity/idempotency key. Define accessible keyboard and screen-reader behaviour during detailed UX design. This approval does not imply that the interface has been implemented or tested.
+
+### STEP1-037 — Single-user application without login in Step 1
+
+- **Status:** Approved by Ayush
+- **Scope:** Step 1 — Personal Coding Partner; initial access and identity model
+- **Decision:** Build the initial Step 1 application for one user (Ayush), without registration or login.
+- **Architecture direction:** Keep user identity and data ownership concerns sufficiently separated from conversation and application logic so authentication and multi-user support can be introduced in a later phase without unnecessarily restructuring the core application.
+- **Scope boundary:** Do not add registration, login, password management, multi-user administration, or a full authentication system to Step 1.
+- **Rationale:** A single-user initial release avoids introducing authentication complexity before it is required, allowing Step 1 to focus on the core coding-partner workflows.
+- **Guardrails / pending specification:** Define appropriate local/hosted access protections and deployment exposure before making the application publicly reachable. Single-user scope does not mean secrets or private conversation data may be exposed; hosted access must not be left unintentionally public. The later authentication and multi-user design remains open and must be reviewed when that phase is planned.
