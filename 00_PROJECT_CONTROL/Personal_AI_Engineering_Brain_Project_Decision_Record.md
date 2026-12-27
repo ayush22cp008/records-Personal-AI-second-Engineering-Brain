@@ -437,3 +437,21 @@ The plan specifies synchronous SQLAlchemy (matching the existing synchronous Mod
 Open design review points are explicitly listed: local PostgreSQL version/setup, dependency compatibility, final response/error mapping, processing lease duration, exact PostgreSQL constraints, and pagination/message_count. The settled user decisions remain unchanged: no deletion, metadata-only listing, and current-message-only LLM context.
 
 **Authorization:** This is a draft for Ayush's review only. M3 implementation is NOT AUTHORIZED / NOT STARTED. No source-code changes, dependency installation, local DB setup, source commits/pushes, merge, or deployment were performed or authorized by this plan.
+
+
+## 19. M3 Claude review corrections and approved recovery scope — 27 December 2026
+
+Ayush reviewed Claude's static review and explicitly approved the one proposed scope expansion: M3 recovery may reclaim a user message that remains PENDING for at least 30 seconds after its persistence commit. This addresses the crash/database-failure window between committing PENDING and claiming PROCESSING. Recovery is user-triggered through the existing retry endpoint; it does not introduce a background worker or automatic retry loop.
+
+The M3 acceptance criteria and implementation plan were revised to incorporate this approval and all four Claude findings:
+
+1. **Stale PENDING recovery:** AC8 now permits atomically claiming a PENDING message at least 30 seconds old, without inserting another user row. FAILED retry remains immediately eligible; stale PROCESSING recovery remains governed by the 150-second lease.
+2. **Race-safe completion fencing:** the worker must first conditionally update the user row to COMPLETED only when status is PROCESSING and generation_attempt_id matches. Only a returned row authorizes insertion of the assistant response in the same transaction.
+3. **Finalized API contract:** request/response/error schemas, 4,000-character trimmed message validation, 422 validation, and normalized provider/database/not-found/conflict HTTP mapping are specified in the plan.
+4. **Database failure and privacy policy:** DATABASE_URL is optional at startup, DB connections are lazy, database-backed routes return safe 503 when unavailable, SQLAlchemy hide_parameters=True is required, and central DB error handling logs only exception class/SQLSTATE without exception strings or tracebacks.
+
+Settled user decisions remain unchanged: no conversation deletion, metadata-only conversation listing, and current-message-only LLM context. Synchronous SQLAlchemy/routes and the existing M2 ModelClient/Groq boundary remain selected. Provider calls remain outside DB transactions; no exactly-once provider-execution claim is made.
+
+The revised plan resolves the design-level review points for API mapping, lease duration, constraint invariants, and pagination/message_count. Local PostgreSQL availability/version and dependency compatibility against the actual local Python runtime remain M3-S0 environment checks.
+
+**Current authorization:** Revised plan is ready for review. M3 implementation remains NOT AUTHORIZED / NOT STARTED until Ayush explicitly approves the revised plan. No source code, dependency installation, database setup, source commit/push, merge, or deployment is authorized by this review approval.
