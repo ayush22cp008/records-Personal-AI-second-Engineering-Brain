@@ -38,3 +38,10 @@ Important project-level changes for **Personal AI Engineering Brain**.
 
 - **Ayush merged M2 into `main` through PR #1** (https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/1). GitHub confirms PR #1 is closed/merged; merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`. The merge contains 7 commits and 18 changed files. Post-merge comparison confirms `main` contains the full M2 feature-branch history, and direct fetch confirmed the Groq adapter and development-only model-check route on `main`.
 - No workflow runs were returned for the merge commit; no post-merge CI success is claimed. Deployment and M3 implementation remain unauthorized pending separate approval.
+
+
+## M3 scope decisions and acceptance criteria — 27 December 2026
+- Ayush finalized M3 decisions: no conversation deletion; metadata-only conversation listing; current user message only as LLM context; no additional requirements.
+- Added the 12-criterion M3 acceptance contract at `03_IMPLEMENTATION/plans/Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md`.
+- Clarified that M3 is a milestone within Step 1, not a waiver of Step 1 daily-use and public-artifact gates.
+- Criteria are finalized; detailed implementation plan and explicit implementation approval remain pending. No M3 source implementation has been authorized or started.
