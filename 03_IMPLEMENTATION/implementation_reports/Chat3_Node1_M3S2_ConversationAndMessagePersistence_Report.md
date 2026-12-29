@@ -2,7 +2,7 @@
 
 **Executor:** Codex  
 **Date:** 29 December 2026 / Day 4  
-**Status:** READY FOR CHATGPT REVIEW. Automated PostgreSQL verification passed. Manual process restart verification and acceptance remain pending.
+**Status:** TECHNICALLY VERIFIED. Automated PostgreSQL and actual manual process restart verification passed; formal acceptance and PR merge remain pending. Earlier sections preserve the chronology.
 
 ## Preflight
 
@@ -83,4 +83,22 @@ From `backend`, the targeted command `.venv\Scripts\python.exe -m pytest -q --tb
 
 Read-only checks before and after the suite verified PostgreSQL 19.0 at localhost:5433, database `personal_ai_brain_test`, role `personal_ai_app`, and revision `0001_initial`. Both checks found zero conversations and zero messages. The suite used test-owned rows, with no migration or main database activity.
 
-App recreation with fresh sessions passed. Ayush’s manual verification across a complete backend process stop and restart remains pending. Draft PR #2 remains open for independent review.
+App recreation with fresh sessions passed. At the time of the correction report, Ayush’s manual verification across a complete backend process stop and restart remained pending. Draft PR #2 remained open for independent review. See the subsequent manual verification below.
+
+## Manual process restart verification — 29 December 2026
+
+**Chat 3 / Node 1 / Day 4. Result: PASSED.** Ayush performed the local commands and Swagger UI requests; ChatGPT provided guarded commands, compared screenshots and reviewed the evidence. Codex implemented S2 and the review corrections, and reported the automated tests above. This is not a new ChatGPT-executed local or CI test run.
+
+- Tested source: `feat/m3-s2-conversation-persistence` at `ed74d360769dd71550ea49f9f5e32671407c2344` (local preflight); GitHub independently confirmed PR #2 open, draft, unmerged, with that exact head and base `071bf00e03400661038b354556c7148f3a915f44` on 2026-12-29. PR has 2 commits, 11 changed files (+531/-10).
+- Ayush launched Uvicorn at `127.0.0.1:8001` with a temporary process-only `DATABASE_URL` override from local `TEST_DATABASE_URL`, and `APP_ENV=production` (no reload). Safety preflight validated PostgreSQL 19, localhost:5433, database `personal_ai_brain_test`, role `personal_ai_app`, revision `0001_initial`; no credential values printed. Health returned HTTP 200. The unrelated GET / and /favicon.ico 404 responses were not failures of the tested API.
+- POST /api/v1/conversations with an empty object returned HTTP 201. GET by ID initially returned HTTP 200 and an empty messages array. Conversation ID: `599a385f-8582-4ddb-859d-993a02945654`; created_at `2026-12-29T13:46:58.696128Z`.
+- Because S2 does not implement chat submission/generation, Ayush manually seeded exactly two synthetic test messages in a guarded SQLAlchemy transaction against the isolated DB and updated the conversation timestamp. This is fixture seeding, not proof of an LLM response or a message submission API.
+  - User: `549c3776-0e65-44d1-a77b-463dfb074818`, role user, content `M3-S2 manual restart test`, COMPLETED, created_at `2026-12-29T13:56:52.964106Z`, reply reference null.
+  - Assistant: `37204350-c735-4f58-9b4e-485de521c232`, role assistant, content `Persistence verification response`, COMPLETED, created_at `2026-12-29T13:56:53.964106Z`, in_reply_to_message_id equals user message ID. Conversation updated_at equals assistant timestamp.
+- Before restart, GET by ID returned HTTP 200 with both messages in chronological order (response date 14:00:33 UTC). Ayush stopped PID `17324`; `Get-Process -Id 17324 -ErrorAction SilentlyContinue` returned no process. The identical guarded launcher passed DB preflight and started a new process, PID `16004`.
+- After restart, GET by ID returned HTTP 200 at 14:09:31 UTC, preserving all conversation/message IDs, timestamps, roles, exact content, statuses, message order and assistant reply association. Response length 575 bytes both before and after. This is actual process-restart durability, not merely TestClient app recreation.
+- GET /api/v1/conversations?limit=20&offset=0 returned HTTP 200 at 14:12:50 UTC, exactly one item with unchanged conversation ID and timestamps, message_count 2, limit 20, offset 0, and no message content. Metadata-only listing verified.
+- Ayush stopped PID `16004`; terminal showed shutdown and subsequent Get-Process returned no process. Guarded cleanup revalidated URL target, DB identity/version and revision, acquired a bounded table lock in one transaction, verified the entire set of rows matched the exact synthetic fixture, deleted assistant then user by IDs and conversation ID and finally deleted only that conversation. Terminal output: database safety verification PASSED; exact test records verification PASSED; cleanup committed successfully; remaining conversations 0; remaining messages 0; revision 0001_initial. No blanket deletion/truncation, new migration or schema changes.
+- Evidence sources: Ayush's Chat 3 terminal and Swagger screenshots, including original process stop, new PID, pre/post-restart retrieval, listing, final shutdown and cleanup. ChatGPT compared screenshot values. The guarded operations targeted only the isolated test DB; no main DB, PostgreSQL 16, source edits, live Groq calls or M3-S3 work were performed by this verification. No fresh post-cleanup source git status or direct main-DB query is claimed.
+
+**Disposition:** All identified S2 technical review blockers, including the mandatory manual restart gate, are resolved. The existing nonblocking test warning remains. Human formal acceptance, separate PR merge approval and any later implementation remain pending. Ayush approved saving this evidence, not accepting or merging the milestone. See [independent review](Chat3_Node1_M3S2_ChatGPT_Review.md).
