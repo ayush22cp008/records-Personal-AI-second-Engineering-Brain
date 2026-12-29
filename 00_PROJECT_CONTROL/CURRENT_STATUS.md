@@ -1,9 +1,9 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3-S3 accepted and remotely merged, 30 December 2026 (Chat 3 / Node 1 / Day 5)
+## Latest authoritative status — M3-S3 accepted and source checkpoint closed, 30 December 2026 (Chat 3 / Node 1 / Day 5)
 
 - M3-S3 corrected head `50ff8f732d695182d9b914542f779f54cdde0b64`, PR #3 closed/merged, base `b814c9fd3af318d1ce3e2cf410c407807341ef1b`. Codex reported 91 passed, zero skipped, one existing warning. Ayush manually verified success/failure, restart, listing and exact cleanup; ChatGPT reviewed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_ChatGPT_Review.md` and `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_PersistenceFirstChat_Report.md`.
-- **Current gate:** Ayush formally ACCEPTED M3-S3 on 2026-12-29. [Acceptance record](../06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md) (records commit `20d0fd4e63fe4fde5d8d25920a350a969ae63e82`). Ayush subsequently authorized merge on 2026-12-30 IST; ChatGPT verified merged main `60c4a4052f4cd185d669c9024463408b717e4bfa` (accepted head-to-main zero file differences). Local main synchronization and clean tree evidence pending before source checkpoint closure. Test DB empty at revision 0001_initial; M3-S4 not started; M3 and Step 1 remain in progress. No source edits, main DB migration, live provider calls or deployment authorized.
+- **Current gate:** Ayush formally ACCEPTED M3-S3 on 2026-12-29. [Acceptance record](../06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md) (records commit `20d0fd4e63fe4fde5d8d25920a350a969ae63e82`). Ayush subsequently authorized merge on 2026-12-30 IST; ChatGPT verified merged main `60c4a4052f4cd185d669c9024463408b717e4bfa` (accepted head-to-main zero file differences). Ayush's screenshot verifies local main fast-forward, both HEAD and origin/main at `60c4a4052f4cd185d669c9024463408b717e4bfa` and clean tree; source checkpoint CLOSED on 2026-12-30 IST. Test DB empty at revision 0001_initial; M3-S4 not started; M3 and Step 1 remain in progress. No source edits, main DB migration, live provider calls or deployment authorized.
 
 ## Historical M3-S2 closure and M3-S3 implementation approval
 
@@ -66,13 +66,13 @@ This is the historical closure snapshot; the latest authoritative status above s
 - Detailed implementation, testing, attribution, and limitations are recorded in the Chat 2 Node 1 implementation report and test result.
 
 ## Active
-- M3-S2 — formally ACCEPTED on 2026-12-29; PR #2 merged, source checkpoint verified and CLOSED. M3-S3 formally ACCEPTED on 2026-12-29 and remotely merged/verified on 2026-12-30 IST; local source checkpoint pending.
+- M3-S2 — formally ACCEPTED on 2026-12-29; PR #2 merged, source checkpoint verified and CLOSED. M3-S3 formally ACCEPTED on 2026-12-29, merged and remote/local checkpoint CLOSED on 2026-12-30 IST.
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. Ayush to verify local tree clean, fetch origin, switch to main, fast-forward only to `60c4a4052f4cd185d669c9024463408b717e4bfa`, verify HEAD = origin/main and clean tree. Remote merge already complete; do not re-merge or delete the branch.
+1. M3-S3 source checkpoint closed. Await Ayush's decision about Chat 3 handoff/continuation and separate authorization for M3-S4 planning/implementation. Do not start M3-S4 yet.
 2. No new source changes, main database migration, live model calls, deployment or S4 work authorized. M3 and Step 1 remain in progress.
 
 ## Evidence and attribution
