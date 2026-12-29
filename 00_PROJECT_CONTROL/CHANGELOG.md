@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-29 — M3-S2 technical verification completed (Chat 3 / Node 1 / Day 4)
+
+- Codex implemented conversation creation, metadata-only listing and persisted message history; reviewed corrections are on source draft PR #2 at `ed74d360769dd71550ea49f9f5e32671407c2344`. Full suite reported 67 passed / 0 skipped / 1 warning in 1.59s.
+- Ayush manually verified persistence across an actual backend stop/restart, metadata-only listing and exact test-data cleanup; ChatGPT reviewed screenshots and independently confirmed GitHub PR metadata. Isolated test DB restored to zero conversation/message rows, revision unchanged. Details: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md`; independent review: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ChatGPT_Review.md`.
+- Technical verification passed; formal M3-S2 acceptance and separate merge approval remain pending. Records-only update authorized by Ayush. M3-S1 dates preserved, no new source changes, main DB migration, deployment or M3-S3 work.
+
 ## 2026-12-29 — Codex implementation-agent replacement and onboarding (Chat 3 / Node 1 / Day 4)
 
 - Ayush approved Codex as the primary implementation/execution agent for this project, with Antigravity retained as backup. ChatGPT, Claude and Grok remain sequential peer reasoning brains; Ayush retains final authority and manual testing. The existing General Project Setup governs Codex; no new governance files or AGENTS.md are needed.
