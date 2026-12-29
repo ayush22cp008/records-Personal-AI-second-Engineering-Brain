@@ -1,7 +1,7 @@
 # M3-S3 — Persistence-first chat
 
 Chat 3 / Node 1 / Day 4 / 29 December 2026  
-**Draft for Ayush’s review. Execution requires his separate explicit approval.** Codex implements after approval. ChatGPT reviews. Ayush performs manual verification and decides acceptance.
+**Ayush approved scoped M3-S3 implementation on 29 December 2026.** Codex may execute the local implementation and isolated tests below. ChatGPT reviews. Ayush performs manual verification and decides acceptance.
 
 ## Preflight
 
