@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-29 — M3-S2 source PR #2 merged and remote checkpoint verified (Chat 3 / Node 1 / Day 4)
+
+- Following Ayush's separate approval, ChatGPT used GitHub connector to mark PR #2 ready and merge the accepted head `ed74d360769dd71550ea49f9f5e32671407c2344` with a normal merge commit, preserving both feature commits. GitHub reports closed/merged and remote main `b814c9fd3af318d1ce3e2cf410c407807341ef1b`.
+- Remote comparison: old main `071bf00e03400661038b354556c7148f3a915f44` to new main contains 3 commits (2 feature + 1 merge) and 11 changed files (+531/-10); accepted feature head to main has zero file differences, zero commits behind, and one merge commit ahead.
+- No new post-merge CI run returned for the push; no post-merge tests claimed. Local synchronization and clean tree evidence pending; no branch deletion, main database migration, deployment or M3-S3 authorized. See `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md` for checkpoint evidence.
+
 ## 2026-12-29 — M3-S2 formally accepted (Chat 3 / Node 1 / Day 4)
 
 - Ayush explicitly accepted M3-S2 — Conversation and Message Persistence — after technical verification and manual cleanup. Formal record: `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`.
