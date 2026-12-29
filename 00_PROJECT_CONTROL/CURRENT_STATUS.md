@@ -1,12 +1,17 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3-S3 implementation approved, 29 December 2026 (Chat 3 / Node 1 / Day 4)
+## Latest authoritative status — M3-S3 technical verification completed, 29 December 2026 (Chat 3 / Node 1 / Day 4)
+
+- M3-S3 corrected head `50ff8f732d695182d9b914542f779f54cdde0b64`, draft PR #3 open/unmerged, base `b814c9fd3af318d1ce3e2cf410c407807341ef1b`. Codex reported 91 passed, zero skipped, one existing warning. Ayush manually verified success/failure, restart, listing and exact cleanup; ChatGPT reviewed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_ChatGPT_Review.md` and `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_PersistenceFirstChat_Report.md`.
+- **Current gate:** formal Ayush acceptance, then separately authorized PR merge and local synchronization. Test DB empty at revision 0001_initial; M3-S4 not started; M3 and Step 1 remain in progress. No source edits, main DB migration, live provider calls or deployment authorized.
+
+## Historical M3-S2 closure and M3-S3 implementation approval
 
 - M3-S1 acceptance (28 December) and source checkpoint (29 December) remain closed and unchanged.
 - M3-S2: Codex implemented the approved scope on PR #2; corrected head `ed74d360769dd71550ea49f9f5e32671407c2344` was merged to source main on 2026-12-29 after separate approval, base `071bf00e03400661038b354556c7148f3a915f44`, merge commit `b814c9fd3af318d1ce3e2cf410c407807341ef1b`. GitHub verification: all feature commits included; exact tree comparison to accepted head shows no changed files; 11 expected files (+531/-10) relative to old main.
 - Codex reported 67 tests passed, 0 skipped, 1 existing warning in 1.59s; dependency and whitespace checks passed. ChatGPT reviewed corrections and Ayush's local screenshots; actual stop/restart persistence, metadata-only listing and guarded fixture cleanup passed. Isolated test DB is empty of application rows and retains revision `0001_initial`.
 - Detailed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md`; independent review: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ChatGPT_Review.md`.
-- **Current gate:** M3-S2 formally ACCEPTED by Ayush on 2026-12-29; no outstanding identified technical blocker. Acceptance record: `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`. Remote merge and local synchronization verified; Ayush's PowerShell output shows fast-forward from 071bf00 to b814c9f, branch main up to date with origin/main, HEAD and origin/main both `b814c9fd3af318d1ce3e2cf410c407807341ef1b`, 11 files (+531/-10), clean working tree. M3-S2 source checkpoint CLOSED on 2026-12-29. Ayush subsequently approved M3-S3 local implementation and isolated tests only on 2026-12-29. See [approved instruction](../03_IMPLEMENTATION/prompts/Chat3_Node1_Instruction_M3S3_PersistenceFirstChat.md) at records commit e45c0b6. Execution awaits local Codex preflight. Historical snapshots below describe earlier stages, not the current state.
+- **Current gate:** M3-S2 formally ACCEPTED by Ayush on 2026-12-29; no outstanding identified technical blocker. Acceptance record: `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`. Remote merge and local synchronization verified; Ayush's PowerShell output shows fast-forward from 071bf00 to b814c9f, branch main up to date with origin/main, HEAD and origin/main both `b814c9fd3af318d1ce3e2cf410c407807341ef1b`, 11 files (+531/-10), clean working tree. M3-S2 source checkpoint CLOSED on 2026-12-29. Ayush subsequently approved M3-S3 local implementation and isolated tests only on 2026-12-29. See [approved instruction](../03_IMPLEMENTATION/prompts/Chat3_Node1_Instruction_M3S3_PersistenceFirstChat.md) at records commit e45c0b6. At this historical checkpoint execution awaited local Codex preflight. Historical snapshots below describe earlier stages, not the current state.
 
 ## Codex onboarding and approved replacement — 2026-12-29 (historical onboarding snapshot)
 
@@ -61,14 +66,14 @@ This is the historical closure snapshot; the latest authoritative status above s
 - Detailed implementation, testing, attribution, and limitations are recorded in the Chat 2 Node 1 implementation report and test result.
 
 ## Active
-- M3-S2 — formally ACCEPTED on 2026-12-29; PR #2 merged, source checkpoint verified and CLOSED. M3-S3 approved for local execution, results pending.
+- M3-S2 — formally ACCEPTED on 2026-12-29; PR #2 merged, source checkpoint verified and CLOSED. M3-S3 technically verified; formal acceptance and separate merge pending.
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. Local Codex verifies the clean S2 baseline and executes the approved S3 instruction. Report results for review and Ayush’s manual verification.
-2. No source publication, main database migration, live model calls, deployment or S4 work authorized. M3 and Step 1 remain in progress.
+1. Obtain formal M3-S3 acceptance from Ayush, then separate merge approval and local main synchronization.
+2. No new source changes, main database migration, live model calls, deployment or S4 work authorized. M3 and Step 1 remain in progress.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
