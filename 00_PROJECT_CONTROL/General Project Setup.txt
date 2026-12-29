@@ -2,6 +2,8 @@ General Project Setup
 
 Ayush's standard operating system for running coding projects with a peer-brain-switching workflow: ChatGPT, Claude, and Grok as equal reasoning brains (only one active at a time), Antigravity as the implementation/execution agent, and Ayush as final authority and manual tester. Apply this to every project unless Ayush says otherwise.
 
+Project-specific approved override (Personal AI Engineering Brain, 2026-12-29): Codex is the primary implementation/execution agent; Antigravity is backup. All references to Antigravity's execution role below apply to Codex when active, without changing historical records, folder names, peer-brain roles, or approval gates. Use Ask for approval and command-specific approval for necessary outside-sandbox execution. No additional governance file is required.
+
 1. Core operating model
 
 This is a HUMAN-CONTROLLED, SEQUENTIAL BRAIN-SWITCHING architecture.
