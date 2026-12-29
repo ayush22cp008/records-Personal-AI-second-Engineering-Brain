@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-29 — M3-S2 formally accepted (Chat 3 / Node 1 / Day 4)
+
+- Ayush explicitly accepted M3-S2 — Conversation and Message Persistence — after technical verification and manual cleanup. Formal record: `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`.
+- Accepted source head `ed74d360769dd71550ea49f9f5e32671407c2344` remains on draft PR #2, not merged. Source checkpoint closure requires separate merge authorization and verification. M3-S1 acceptance date remains 2026-12-28; M3-S3 and overall M3/Step 1 are not complete. No source, database or deployment activity in this acceptance update.
+
 ## 2026-12-29 — M3-S2 technical verification completed (Chat 3 / Node 1 / Day 4)
 
 - Codex implemented conversation creation, metadata-only listing and persisted message history; reviewed corrections are on source draft PR #2 at `ed74d360769dd71550ea49f9f5e32671407c2344`. Full suite reported 67 passed / 0 skipped / 1 warning in 1.59s.
