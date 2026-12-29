@@ -1,5 +1,9 @@
 # CURRENT_STATUS
 
+## Codex onboarding and approved replacement — 2026-12-29
+
+Approved by Ayush on 2026-12-29 (Chat 3 / Node 1 / Day 4): Codex replaces Antigravity as primary implementation/execution agent for this project; Antigravity remains backup. Existing peer-brain governance, human approval gates, architecture and repository separation remain unchanged. Use the existing General Project Setup skill; no AGENTS.md or duplicate governance files. Default Codex model: GPT-6.2 Sol Medium (recommended, not benchmarked); Ask for approval; no additional spending. Codex reported clean main at 071bf00, 54 tests passed / 1 deprecation warning in 1.14 seconds outside the sandbox; Windows local socket operations stalled inside the sandbox. Request command-specific approval for necessary outside-sandbox execution; never disable protection permanently. Codex reported onboarding complete after reading relevant records; standalone Master Vision not found, README outdated, historical status superseded. No source/database/settings changes reported; M3-S2 remains not started and requires scoped instruction approval.
+
 Current completed, active, and next status for **Personal AI Engineering Brain**.
 
 
