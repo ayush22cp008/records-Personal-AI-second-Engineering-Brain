@@ -2,7 +2,7 @@
 
 Overall project state for **Personal AI Engineering Brain** as of 2026-12-29.
 
-- **Current Phase:** Step 1 — Personal Coding Partner; M1 and M2 accepted/closed; M3-S1 accepted/closed (2026-12-28), source checkpoint verified (2026-12-29); M3-S2 technically verified (2026-12-29); formal acceptance and PR merge pending. Step 1 remains in progress overall.
+- **Current Phase:** Step 1 — Personal Coding Partner; M1 and M2 accepted/closed; M3-S1 accepted/closed (2026-12-28), source checkpoint verified (2026-12-29); M3-S2 formally accepted (2026-12-29); source PR merge/checkpoint closure pending. Step 1 remains in progress overall.
 - **Active Reasoning Brain:** ChatGPT
 - **Primary implementation agent:** Codex (approved 2026-12-29); Antigravity backup. Onboarding complete; see DECISIONS.md.
 - **Last Closed Chat:** Chat 2 (closed by Ayush on 2026-12-28)
@@ -16,11 +16,12 @@ Overall project state for **Personal AI Engineering Brain** as of 2026-12-29.
 - **M2 acceptance:** `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone2_ModelClientAndGroqIntegration.md`
 - **M3 implementation approval:** `06_APPROVALS/approved/Chat2_Node1_Approval_Step1_Milestone3_PostgreSQLPersistentChat.md`
 - **M3-S1 acceptance:** `06_APPROVALS/approved/Chat2_Node1_Acceptance_Step1_Milestone3S1_DatabaseFoundationAndInitialMigration.md`
+- **M3-S2 acceptance:** `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`
 - **PostgreSQL:** PostgreSQL 19.0 at `localhost:5433`; application role `personal_ai_app`; PostgreSQL 16 remains unchanged.
 - **Main development database:** `personal_ai_brain` — not migrated; M3-S1 application tables have not been created here.
 - **Isolated test database:** `personal_ai_brain_test` — created for testing; `0001_initial` applied and schema verified. Retain for subsequent integration testing.
 - **Source checkpoint:** M3-S1 is committed and pushed to source `main` at `071bf00e03400661038b354556c7148f3a915f44`; GitHub verified on 2026-12-29. Evidence: `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_DatabaseFoundationAndInitialMigration_Report.md`.
 - **M3-S2 checkpoint:** Codex's scoped implementation and review corrections are on draft source PR #2, corrected head `ed74d360769dd71550ea49f9f5e32671407c2344`. Reported full suite 67 passed, 0 skipped, 1 warning; Ayush's actual process restart, metadata listing and exact test fixture cleanup verified. Detailed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md`; review: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ChatGPT_Review.md`.
-- **Immediate next action:** Obtain Ayush's explicit M3-S2 acceptance; separately authorize the source PR merge, then verify source checkpoint closure. M3-S3 has not started. Do not repeat M3-S1 or reset day/node.
+- **Immediate next action:** Obtain separate authorization for the accepted M3-S2 source PR #2 merge, then verify source checkpoint closure. M3-S3 has not started. Do not repeat M3-S1 or reset day/node.
 - **Authorization boundaries:** No source commit/push, PR merge, or deployment unless Ayush separately approves. The main database migration is a later controlled step; never treat the test DB migration as having populated the main DB.
 - **07_MONITOR:** Not active / not created
