@@ -1,6 +1,12 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — Chat 3 closed; M3-S3 closed, 30 December 2026 (Node 1 / Day 5, IST)
+## Latest authoritative status — Chat 4 active; M3-S4 execution approved, 30 December 2026 (Node 1 / Day 5, IST)
+
+- Ayush opened Chat 4; Node 1 and Day 5 continue. ChatGPT read the official handoff, project control records, approved M3 plan/criteria and relevant source files. GitHub comparison confirmed main identical to accepted baseline `60c4a4052f4cd185d669c9024463408b717e4bfa`; local preflight and new tests have not been performed.
+- Ayush explicitly approved Codex to execute the [scoped M3-S4 instruction](../03_IMPLEMENTATION/prompts/Chat4_Node1_Instruction_M3S4_RetryRecoveryAndConcurrency.md) on 2026-12-30 IST (records approval commit `13fd34cfab130594d31d48bb8121e693afa4d9fb`). Local implementation and guarded isolated PostgreSQL tests only; execution pending. ChatGPT reviews, Ayush manually verifies and separately decides acceptance. Main DB migration, live Groq calls, source commits/pushes, PR/merge, deployment and S5 are not authorized.
+- M3-S1 through S3 remain closed; M3 and Step 1 remain in progress.
+
+## Historical Chat 3 closure and M3-S3 closure — 30 December 2026 (Node 1 / Day 5, IST)
 
 - Ayush explicitly closed Chat 3 on 2026-12-30. [Chat 3 handoff](../01_BRAIN_HANDOFFS/ChatGPT/Chat3_Node1_Day5_End_Handoff.md) (records commit `967b7bb8d002ad8fe207b11e2208439acc2ca04e`). Chat 4 is designated next, Node 1 continues. Day 5 if resumed 30 Dec IST; otherwise recalculate by calendar date. M3-S4 not started; read approved plan and source baseline, prepare scoped instruction and obtain Ayush approval before implementation. No additional source/DB changes authorized.
 
@@ -74,8 +80,8 @@ This is the historical closure snapshot; the latest authoritative status above s
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. Chat 3 closed; resume in Chat 4 on the actual calendar day. Read handoff and approved M3 plan; prepare S4 scoped instruction and obtain separate implementation approval. Do not start M3-S4 yet.
-2. No new source changes, main database migration, live model calls, deployment or S4 work authorized. M3 and Step 1 remain in progress.
+1. Codex performs preflight and executes only the approved M3-S4 instruction and guarded isolated tests; report results for ChatGPT review and Ayush manual verification.
+2. No source publication, main database migration, live model calls, deployment or S5 work authorized. M3 and Step 1 remain in progress.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
