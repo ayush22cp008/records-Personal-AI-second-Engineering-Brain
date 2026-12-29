@@ -2,7 +2,7 @@
 
 **Executor:** Codex  
 **Date:** 29 December 2026 / Day 4  
-**Status:** ACCEPTED by Ayush on 29 December 2026. Automated PostgreSQL and actual manual process restart verification passed; separate source PR merge/checkpoint closure pending. Earlier sections preserve the chronology.
+**Status:** ACCEPTED by Ayush on 29 December 2026. Automated PostgreSQL and actual manual process restart verification passed; source PR #2 merged and verified on GitHub; local main synchronization and checkpoint closure pending. Earlier sections preserve the chronology.
 
 ## Preflight
 
@@ -101,4 +101,14 @@ App recreation with fresh sessions passed. At the time of the correction report,
 - Ayush stopped PID `16004`; terminal showed shutdown and subsequent Get-Process returned no process. Guarded cleanup revalidated URL target, DB identity/version and revision, acquired a bounded table lock in one transaction, verified the entire set of rows matched the exact synthetic fixture, deleted assistant then user by IDs and conversation ID and finally deleted only that conversation. Terminal output: database safety verification PASSED; exact test records verification PASSED; cleanup committed successfully; remaining conversations 0; remaining messages 0; revision 0001_initial. No blanket deletion/truncation, new migration or schema changes.
 - Evidence sources: Ayush's Chat 3 terminal and Swagger screenshots, including original process stop, new PID, pre/post-restart retrieval, listing, final shutdown and cleanup. ChatGPT compared screenshot values. The guarded operations targeted only the isolated test DB; no main DB, PostgreSQL 16, source edits, live Groq calls or M3-S3 work were performed by this verification. No fresh post-cleanup source git status or direct main-DB query is claimed.
 
-**Disposition:** All identified S2 technical review blockers, including the mandatory manual restart gate, are resolved. The existing nonblocking test warning remains. At the evidence-saving checkpoint, human formal acceptance, separate PR merge approval and any later implementation remained pending. Ayush then explicitly accepted M3-S2 on 29 December 2026; see `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`. Separate merge approval and M3-S3 authorization remain pending. See [independent review](Chat3_Node1_M3S2_ChatGPT_Review.md).
+**Disposition:** All identified S2 technical review blockers, including the mandatory manual restart gate, are resolved. The existing nonblocking test warning remains. At the evidence-saving checkpoint, human formal acceptance, separate PR merge approval and any later implementation remained pending. Ayush then explicitly accepted M3-S2 on 29 December 2026; see `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S2_ConversationAndMessagePersistence.md`. At acceptance, separate merge approval and M3-S3 authorization remained pending; see merge follow-up below. See [independent review](Chat3_Node1_M3S2_ChatGPT_Review.md).
+
+## Approved source merge and remote verification — 29 December 2026
+
+Ayush separately approved proceeding with PR #2 merge after formal acceptance. ChatGPT checked the PR was draft/open, mergeable, with unchanged accepted head `ed74d360769dd71550ea49f9f5e32671407c2344` and base `071bf00e03400661038b354556c7148f3a915f44`. With approval, ChatGPT used the GitHub connector to mark the PR ready and merge using the normal merge method and expected head SHA guard (preserving the feature history).
+
+- GitHub merge commit: `b814c9fd3af318d1ce3e2cf410c407807341ef1b`. PR #2 closed/merged, GitHub main points at this commit; accepted feature history is fully included.
+- Previous main to merged main: 3 commits (2 feature commits + merge), 11 expected files, +531/-10. Accepted head to new main: 1 merge commit ahead, 0 behind, no file differences.
+- GitHub returned no push workflow runs for the merge commit. No new local test executions or post-merge CI success are claimed. Existing testing evidence applies to the identical accepted feature tree.
+- PR description is the earlier historical text; the current acceptance and manual restart evidence lives in these records. No separate PR description edit, source branch deletion, database operation, deployment or M3-S3 implementation performed.
+- **Remaining:** Ayush must synchronize his local source main safely and demonstrate local HEAD equals origin/main at the verified merge commit and working tree is clean before source checkpoint closure.
