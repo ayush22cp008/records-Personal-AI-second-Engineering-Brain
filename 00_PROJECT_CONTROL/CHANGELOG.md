@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2026-12-29 — Codex implementation-agent replacement and onboarding (Chat 3 / Node 1 / Day 4)
+
+- Ayush approved Codex as the primary implementation/execution agent for this project, with Antigravity retained as backup. ChatGPT, Claude and Grok remain sequential peer reasoning brains; Ayush retains final authority and manual testing. The existing General Project Setup governs Codex; no new governance files or AGENTS.md are needed.
+- Codex reported onboarding completed using the source and records repositories in the local Windows workspace: source `main` at `071bf00`, working tree clean, 54 tests passed / 1 deprecation warning in 1.14 seconds outside the sandbox. Local socket operations stalled inside the sandbox; retain Ask for approval and use command-specific approval when necessary, not permanent disabling. GPT-6.2 Sol Medium is a recommendation, not a benchmark result; no additional spending approved.
+- Codex reported that the standalone Master Vision was not found, the source README is outdated and historical status is superseded by current authoritative records. These findings were deferred, not treated as permission to make unrelated changes.
+- Existing General Project Setup, DECISIONS, PROJECT_STATE and CURRENT_STATUS record the approved replacement; historical Antigravity contributions remain intact. Onboarding evidence is Codex-reported, not a fresh ChatGPT local test run.
+- M3-S1 remains accepted on 2026-12-28 with its source checkpoint closed on 2026-12-29. No source, database or settings changes reported during onboarding; this records update authorizes no such changes. M3-S2 remains not started pending Ayush's approval of its scoped implementation instruction.
+
+
 ## 2026-12-29 — M3-S1 source checkpoint closed (Chat 3 / Node 1 / Day 4)
 
 - Ayush manually staged, verified, committed and pushed the previously accepted M3-S1 changes. ChatGPT independently verified source `main` at `071bf00e03400661038b354556c7148f3a915f44` (12 files, +566/-7). Acceptance date remains 2026-12-28.
