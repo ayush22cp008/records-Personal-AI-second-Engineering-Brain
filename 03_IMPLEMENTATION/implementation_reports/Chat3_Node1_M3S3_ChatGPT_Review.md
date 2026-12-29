@@ -1,7 +1,7 @@
 # M3-S3 Independent ChatGPT Review and Approved Correction
 
 Date: 2026-12-29 | Day 4 | Chat 3 | Node 1  
-Status: Technical verification completed; formal Ayush acceptance and separate PR #3 merge approval pending. Original review/correction instruction below is historical.
+Status: M3-S3 formally ACCEPTED by Ayush on 2026-12-29; PR #3 remains draft/unmerged, separate merge approval pending. Original review/correction instruction below is historical.
 
 ## Reviewed evidence
 
@@ -49,3 +49,7 @@ Chat 3 / Node 1 / Day 4. Corrected source head `50ff8f732d695182d9b914542f779f54
 ### Requirement coverage and disposition
 
 All five scoped S3 requirements reviewed: POST /api/v1/chat (source/automated/manual); user row committed before ModelService (source/automated independent observation of PENDING/PROCESSING); atomic claim, attempt token, success transaction and terminal FAILED state (source/automated fencing, rollback, manual success/failure); current message only plus existing system prompt (source/automated request assertions); success/failure lifecycle tests pass and M2 provider boundary preserved (source/automated/manual fake). Actual restart and cleanup passed. No identified blockers in S3 scope; recommend formal acceptance of corrected head. Live provider testing of persistent chat, retry/recovery and later stages are not complete or authorized here. Formal acceptance, separate merge approval, and main synchronization pending. No source modifications, main DB migration, PostgreSQL 16 changes, deployment or S4 implementation in this records update. Prior S1 acceptance 28 Dec and S2 acceptance/closure 29 Dec preserved. Local evidence attributed to Ayush and Codex, not independent local executions by ChatGPT.
+
+## Formal acceptance — 2026-12-29
+
+Ayush explicitly accepted M3-S3 and instructed that PR #3 not be merged yet. [Formal acceptance](../../06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md) (records commit `20d0fd4e63fe4fde5d8d25920a350a969ae63e82`). Acceptance closes the technical gate; source checkpoint remains open pending separate merge approval and synchronization. Earlier pending-acceptance statements are historical. No source changes or S4 work authorized.
