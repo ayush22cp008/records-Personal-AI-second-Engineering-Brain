@@ -2,7 +2,7 @@
 
 Chat 4 / Node 1 / Day 5 / 30 December 2026 (IST)
 
-**Status: PENDING IMPLEMENTATION APPROVAL.** Ayush approved creation of this instruction for review only. Codex must not execute any implementation or database tests until Ayush separately approves this scoped instruction. ChatGPT reviews; Ayush manually verifies and decides acceptance.
+**Status: APPROVED FOR SCOPED IMPLEMENTATION AND ISOLATED POSTGRESQL TESTING.** Ayush explicitly approved Codex to execute this instruction on 30 December 2026 (Chat 4 / Node 1 / Day 5, IST). This authorizes only the local S4 work and guarded isolated tests specified below, not publication, merging, main database migration, deployment or milestone acceptance. ChatGPT reviews; Ayush manually verifies and decides acceptance.
 
 ## Preflight (after implementation approval)
 
