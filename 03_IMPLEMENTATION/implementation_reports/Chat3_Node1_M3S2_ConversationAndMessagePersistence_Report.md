@@ -69,3 +69,18 @@ The first full suite run returned 62 passed, one warning and one fixture setup e
 - The project interpreter's pip check found no broken requirements. Git diff --check passed with a line-ending notice for session.py. Source main remains at 071bf00e03400661038b354556c7148f3a915f44 with the same two modified files and nine untracked files listed above.
 
 Test writes and cleanup were limited to fixtures in the isolated database. The main database, PostgreSQL 16 and migrations were untouched. No live Groq calls were made. Source changes remain local for review. M3-S3 has not started.
+
+## Independent review corrections
+
+The approved review was based on source commit `65d1721`. The corrected source is commit `ed74d360769dd71550ea49f9f5e32671407c2344` on `feat/m3-s2-conversation-persistence`.
+
+- Before the fix, the focused run reproduced HTTP 500 for an invalid PostgreSQL URL port and a simulated SQLAlchemy pool checkout timeout. A malformed URL without a scheme already returned 503. Results were 1 passed, 2 failed, 9 deselected and 1 warning.
+- URL parsing now maps expected parsing failures to the safe 503 envelope. Unsupported dialects and SQLAlchemy pool timeouts also return 503 `DATABASE_UNAVAILABLE`. Unexpected SQLAlchemy failures retain the safe 500 response. Regression tests check that private details stay out of responses and logs.
+- The PostgreSQL test registers created conversation IDs before checking the response shape, so cleanup can still remove those fixtures if that assertion fails.
+- Correction files are `backend/app/db/session.py`, `backend/app/api/conversation_errors.py`, and `backend/tests/test_conversations.py`.
+
+From `backend`, the targeted command `.venv\Scripts\python.exe -m pytest -q --tb=short -k "database_url or database_pool_timeout or database_error" tests/test_conversations.py` returned 6 passed, 7 deselected and 1 warning. The full command `.venv\Scripts\python.exe -m pytest -q -ra --tb=no --no-showlocals` returned **67 passed, 0 skipped, 1 warning in 1.59s**, including the isolated PostgreSQL integration test and existing M1/M2 regressions. The warning was the existing Starlette TestClient/httpx deprecation. The project interpreter's pip check and Git whitespace checks passed.
+
+Read-only checks before and after the suite verified PostgreSQL 19.0 at localhost:5433, database `personal_ai_brain_test`, role `personal_ai_app`, and revision `0001_initial`. Both checks found zero conversations and zero messages. The suite used test-owned rows, with no migration or main database activity.
+
+App recreation with fresh sessions passed. Ayush’s manual verification across a complete backend process stop and restart remains pending. Draft PR #2 remains open for independent review.
