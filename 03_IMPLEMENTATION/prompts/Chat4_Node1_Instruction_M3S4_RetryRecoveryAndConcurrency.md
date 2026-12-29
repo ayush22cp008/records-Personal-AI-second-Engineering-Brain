@@ -1,0 +1,46 @@
+# M3-S4 — Retry, Recovery and Concurrency
+
+Chat 4 / Node 1 / Day 5 / 30 December 2026 (IST)
+
+**Status: PENDING IMPLEMENTATION APPROVAL.** Ayush approved creation of this instruction for review only. Codex must not execute any implementation or database tests until Ayush separately approves this scoped instruction. ChatGPT reviews; Ayush manually verifies and decides acceptance.
+
+## Preflight (after implementation approval)
+
+Read the official Chat 3 handoff, General Project Setup.txt, CURRENT_STATUS.md, PROJECT_STATE.md, DECISIONS.md and the approved M3 records under 03_IMPLEMENTATION/plans/:
+- Chat2_Node1_M3_ImplementationPlan_PostgreSQLPersistentChat.md §§5–7, 8 (S4), 9–11.
+- Chat2_Node1_M3_AcceptanceCriteria_PostgreSQLPersistentChat.md, primarily AC6–10, AC11–12 as applicable.
+
+Confirm source root, working directory, origin ayush22cp008/Personal-AI-second-Engineering-Brain, clean local main and origin/main at 60c4a4052f4cd185d669c9024463408b717e4bfa; GitHub main was independently confirmed identical during preparation. Stop on material drift; never discard local work. Use backend/.venv and existing dependencies. Accepted S3 evidence: 91 passed, 0 skipped, one existing warning; not rerun during preparation. Follow Ask for approval and command-specific approval if needed for local PostgreSQL access. No secrets in commands/output/records.
+
+## Implementation scope
+
+- Add synchronous POST /api/v1/messages/{message_id}/retry in the existing chat router (both development and production). Require a UUID path parameter; no new message content from the caller. Reuse ChatResponse and the existing normalized ApiError envelope, documented HTTP responses and shared lazy ModelService injection. Include this endpoint in safe validation handling. Preserve existing send, health, conversation and dev-route behavior.
+- Extend ChatRepository with a single conditional PostgreSQL UPDATE ... RETURNING (or equivalent atomic operation), scoped to message ID and role user. Eligibility must be part of the same write, not merely an earlier read: FAILED immediately; PENDING with created_at at least 30 seconds old; PROCESSING with processing_started_at at least 150 seconds old. Use the database clock and timezone-aware timestamps. Set PROCESSING, fresh generation_attempt_id UUID and new processing_started_at. Return the claimed message identity, conversation ID and stored content. Commit claim and conversation timestamp update before generation. A missing/invalid processing timestamp must not make an invalid state eligible.
+- Never insert a new user message for retry. If no row is claimed, distinguish missing message (404, proposed stable MESSAGE_NOT_FOUND) from existing assistant, COMPLETED, fresh PENDING, active PROCESSING or otherwise ineligible state (409 MESSAGE_STATE_CONFLICT with actual current status and message ID). No provider call on rejection. An invalid UUID returns safe 422 INVALID_REQUEST. Keep the existing five-field error envelope and do not expose private content, attempt tokens, or raw exceptions.
+- Reuse one generation/finalization lifecycle for initial send and retry where practical, preserving the existing initial PENDING claim and S3 behavior. Capture the claimed stored text before closing the session; invoke ModelService.generate_single_turn with only that text and no checked-out DB connection/transaction. Preserve M2 provider configuration, timeout, bounded retries, prompt and error behavior. Do not introduce an extra automatic retry loop or background worker.
+- Preserve token-guarded completion and failure: conditional PROCESSING-to-COMPLETED or FAILED update requires matching message ID, user role and active attempt UUID. Only a returned completion row permits insertion of the linked assistant response, in the same transaction. Update conversation.updated_at for committed generation transitions. If ownership is lost, return safe 409 and do not persist stale output or failure. Preserve the unique partial assistant association index and rollback both completion and assistant insert on failure.
+- On success return the existing ChatResponse and original user ID. On normalized provider failure reuse S3 status/error mapping and model retryability, with existing persisted user ID and confirmed FAILED status only after commit. Preserve existing safe database errors, including 503 when unavailable and 500 for other DB errors; do not claim a transition succeeded if commit or state is unconfirmed. Preserve recoverable rows after persistence failures. No raw SQL/provider details, credentials, private input/output or traceback leakage.
+
+Existing verified paths include backend/app/api/chat_routes.py, api/conversation_errors.py, services/chat.py, repositories/chat.py, db/models.py and schemas/chat.py; extend relevant existing tests and add narrowly scoped tests as needed. No schema/index/migration or dependency changes expected. If a material change to the approved contract, schema or architecture is required, stop and report for Ayush's decision.
+
+## Required evidence
+
+Use injected fakes only; no live Groq calls. Test normalized validation/error responses including malformed UUID, absent ID, assistant, COMPLETED, fresh PENDING and active PROCESSING. Test database unavailable, provider failure after retry, and regression of existing S3 send behavior.
+
+Use real PostgreSQL with independent sessions/requests for lifecycle and concurrency evidence:
+- FAILED retry, stale PENDING and stale PROCESSING each preserve the original user ID/content, assign a new token and produce at most one linked assistant. Assert state, response shape, timestamps, conversation metadata/counts and no additional user rows. Exercise thresholds around 30 and 150 seconds using controlled fixture timestamps, not lengthy real waits.
+- Recover the commit-before-initial-claim failure window, including actual simulated claim database failure; verify initial send and recovery cannot both own the same PENDING message.
+- Simultaneous attempts against eligible FAILED, stale PENDING and stale PROCESSING: deterministic synchronization with independent sessions or requests; one atomic claim wins, the loser does not generate. Assert actual model-call and persisted row counts. No SQLite-only or in-memory-lock-only proof.
+- Simulate a genuinely reclaimed PROCESSING lease while the old worker is delayed; verify both stale success and stale failure cannot overwrite the new attempt or create another assistant response. Cover the new attempt while active and/or after its completion. Use synchronization/timeouts so tests cannot hang indefinitely.
+- Verify failed claim/persistence skips generation as appropriate, assistant insert failure rolls back the user completion, and rollback/recovery works on the same user ID. Preserve the unique response constraint. Verify no database connection/transaction is held during model generation and only the stored current message reaches the model.
+- Document the guarantee accurately: at most one persisted assistant response per user message, not exactly-once external model execution. A lease takeover may cause another provider call.
+
+Before PostgreSQL writes, use explicit TEST_DATABASE_URL only and the existing guarded isolated_database fixture. Confirm read-only actual identity: personal_ai_brain_test, personal_ai_app, local PostgreSQL 19 port 5433, expected schema/constraints/indexes and revision 0001_initial, empty application tables. Stop on mismatch. Never fall back to DATABASE_URL or touch personal_ai_brain or PostgreSQL 16. Track exact test-owned IDs, clean only those rows and verify original counts and unchanged revision after tests. Do not migrate, recreate, truncate or blanket-delete data.
+
+Run focused S4 tests and full backend regression suite with configured isolated database, pip check, git diff --check and git status. Report exact commands/results, counts/skips/warnings, changed/untracked paths, concurrency synchronization and evidence, DB guards and cleanup, any limitations and proposed manual verification for Ayush. No assertion of passing/skipped tests without evidence. If local verification is blocked, stop and report it.
+
+## Stop after S4
+
+No frontend, new-message submission idempotency or conversation-wide generation scheduling changes, deletion, history context, auth, additional providers, agent infrastructure, deployment or S5 work. Broader Step 1 idempotency and conversation-level sequencing decisions remain tracked and are not waived by S4's narrower per-message concurrency contract. No source branch changes, commit, push, PR, merge, main DB migration or new dependencies without separate explicit approval. S5 final regression/security and Ayush's live-provider manual verification remain separate.
+
+After approved execution, report in the GitHub records repository only at 03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S4_RetryRecoveryAndConcurrency_Report.md. Check for an existing file first, obtain required publication approval and verify saved content. Do not create duplicate local records. If any unrelated issue appears, report it separately rather than fixing it automatically. Stop for ChatGPT review and Ayush's manual verification/acceptance.
