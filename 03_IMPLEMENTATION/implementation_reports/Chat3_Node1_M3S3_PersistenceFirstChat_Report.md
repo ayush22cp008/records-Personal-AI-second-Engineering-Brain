@@ -2,7 +2,7 @@
 
 Chat 3 / Node 1 / Day 4 / 29 December 2026  
 Executor: Codex  
-Status: Technical verification completed; formal Ayush acceptance and separate PR #3 merge approval pending. Earlier implementation/publication snapshots below are historical.
+Status: M3-S3 formally ACCEPTED by Ayush on 2026-12-29; PR #3 remains draft/unmerged, separate merge approval pending. Earlier implementation/publication snapshots below are historical.
 
 ## Preflight
 
@@ -71,3 +71,7 @@ Removed one extra blank line at EOF in `backend/tests/conftest.py`, retaining th
 ## Manual verification outcome — 29 December 2026
 
 Ayush completed manual success, failure, persisted history, actual process restart, metadata-only listing and guarded cleanup on corrected head `50ff8f732d695182d9b914542f779f54cdde0b64`. ChatGPT reviewed screenshots. All passed; isolated test DB restored to zero application rows, revision 0001_initial. [Independent review and detailed manual evidence](Chat3_Node1_M3S3_ChatGPT_Review.md) is the primary evidence record. No live Groq calls. Formal acceptance and separate merge authorization pending; no source edits, main migration, deployment or S4 authorized.
+
+## Formal acceptance — 2026-12-29
+
+Ayush explicitly accepted M3-S3 and instructed that PR #3 not be merged yet. [Formal acceptance](../../06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md) (records commit `20d0fd4e63fe4fde5d8d25920a350a969ae63e82`). Acceptance closes the technical gate; source checkpoint remains open pending separate merge approval and synchronization. Earlier pending-acceptance statements are historical. No source changes or S4 work authorized.
