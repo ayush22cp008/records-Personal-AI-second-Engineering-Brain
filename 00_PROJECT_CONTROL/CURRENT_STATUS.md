@@ -1,13 +1,21 @@
 # CURRENT_STATUS
 
-## Codex onboarding and approved replacement — 2026-12-29
+## Latest authoritative status — M3-S2 technical verification, 29 December 2026 (Chat 3 / Node 1 / Day 4)
+
+- M3-S1 acceptance (28 December) and source checkpoint (29 December) remain closed and unchanged.
+- M3-S2: Codex implemented the approved scope on PR #2; corrected head `ed74d360769dd71550ea49f9f5e32671407c2344` was verified on GitHub as draft/open/unmerged, base main `071bf00e03400661038b354556c7148f3a915f44`.
+- Codex reported 67 tests passed, 0 skipped, 1 existing warning in 1.59s; dependency and whitespace checks passed. ChatGPT reviewed corrections and Ayush's local screenshots; actual stop/restart persistence, metadata-only listing and guarded fixture cleanup passed. Isolated test DB is empty of application rows and retains revision `0001_initial`.
+- Detailed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md`; independent review: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ChatGPT_Review.md`.
+- **Current gate:** technically verified, no outstanding identified review blocker. Ayush approved saving evidence; formal acceptance and separate merge approval remain pending. No M3-S3, main DB migration or deployment authorized. Historical snapshots below describe earlier stages, not the current state.
+
+## Codex onboarding and approved replacement — 2026-12-29 (historical onboarding snapshot)
 
 Approved by Ayush on 2026-12-29 (Chat 3 / Node 1 / Day 4): Codex replaces Antigravity as primary implementation/execution agent for this project; Antigravity remains backup. Existing peer-brain governance, human approval gates, architecture and repository separation remain unchanged. Use the existing General Project Setup skill; no AGENTS.md or duplicate governance files. Default Codex model: GPT-6.2 Sol Medium (recommended, not benchmarked); Ask for approval; no additional spending. Codex reported clean main at 071bf00, 54 tests passed / 1 deprecation warning in 1.14 seconds outside the sandbox; Windows local socket operations stalled inside the sandbox. Request command-specific approval for necessary outside-sandbox execution; never disable protection permanently. Codex reported onboarding complete after reading relevant records; standalone Master Vision not found, README outdated, historical status superseded. No source/database/settings changes reported; M3-S2 remains not started and requires scoped instruction approval.
 
 Current completed, active, and next status for **Personal AI Engineering Brain**.
 
 
-## Latest authoritative status — 29 December 2026 (Chat 3 / Node 1 / Project Day 4)
+## M3-S1 source checkpoint — 29 December 2026 (historical checkpoint snapshot)
 
 - M3-S1 remains formally accepted on **28 December 2026**. On 29 December, Ayush separately approved and manually completed the source Git checkpoint. ChatGPT independently verified source `main` points to `071bf00e03400661038b354556c7148f3a915f44` and the commit contains exactly the expected 12 files (+566/-7).
 - Local checkpoint evidence supplied by Ayush: 54 passed / 1 warning in 1.38 seconds, pip check clean, staged whitespace check clean, targeted credential scan found no exposed credentials, ignored `backend/.env`, clean working tree, and local/remote main synchronized after push. This is user-run evidence, not a new ChatGPT test run or an exhaustive security audit.
@@ -17,7 +25,7 @@ Current completed, active, and next status for **Personal AI Engineering Brain**
 
 ## 28 December 2026 — historical status (Chat 2 closed; Project Day 3)
 
-This is the historical closure snapshot; the dated 29 December status above supersedes it. Historical entries below are retained as chronology.
+This is the historical closure snapshot; the latest authoritative status above supersedes it. Historical entries below are retained as chronology.
 
 - **Chat 2:** CLOSED by Ayush on 2026-12-28. Work stopped for the day; do not continue M3-S2 until the next session.
 - **Node:** Node 1 continues; closing a chat does not reset the node.
@@ -53,16 +61,15 @@ This is the historical closure snapshot; the dated 29 December status above supe
 - Detailed implementation, testing, attribution, and limitations are recorded in the Chat 2 Node 1 implementation report and test result.
 
 ## Active
+- M3-S2 — technical verification passed; human acceptance and separate source PR merge pending. M3-S3 not started.
 - Step 1 — Personal Coding Partner — remains in progress at the overall build-plan level.
 - Milestone 1 — Foundation and Configuration: **ACCEPTED and CLOSED** by Ayush on 2026-12-27.
 - Milestone 2 — ModelClient and Groq Integration: **ACCEPTED, CLOSED, and MERGED into `main`** by Ayush on 2026-12-27. The accepted branch was merged through PR #1 after source review, 48 passing automated tests (one non-blocking warning), and a successful real local Groq request (HTTP 200). Merge commit: `16d537d48ff1f7b8b7c4e62734b120914874b994`.
 
 ## Next
-1. M3-S1 local environment setup is complete: PostgreSQL 19.0 on `localhost:5433`, database `personal_ai_brain`, and role `personal_ai_app` are verified.
-2. SQLAlchemy 2.0.59, Alembic 1.20.1, and Psycopg 3.3.11 are installed in `backend/.venv`; `pip check` passed.
-3. SQLAlchemy successfully connected through the corrected `backend/.env` `DATABASE_URL`. Detailed troubleshooting and manual evidence are recorded in `03_IMPLEMENTATION/implementation_reports/Chat2_Node1_M3S1_EnvironmentSetupAndConnectionVerification.md`.
-4. Continue M3-S1 with application database configuration, lazy engine/session lifecycle, ORM base/models, Alembic initialization, and the initial migration.
-5. M3 is not complete: no M3 tables/migrations, persistence APIs, or PostgreSQL integration tests are claimed. Deployment, merge, and source-code commits/pushes remain separately gated.
+1. Obtain Ayush's explicit M3-S2 formal acceptance; record it in approvals.
+2. Obtain separate authorization for draft PR #2 merge and verify source main after merge.
+3. Do not begin M3-S3 or migrate the main development database without its own controlled scope and approval. M3 and Step 1 remain in progress.
 
 ## Evidence and attribution
 - Antigravity: initial source implementation, its initial verification report, and first source-code push.
