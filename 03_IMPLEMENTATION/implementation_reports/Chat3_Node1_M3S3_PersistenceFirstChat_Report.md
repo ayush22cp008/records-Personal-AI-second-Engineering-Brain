@@ -48,3 +48,13 @@ The shared PostgreSQL fixture moved to conftest.py for reuse by S2 and S3 tests.
 ## Manual verification
 
 Ayush can verify initial send using the authorized local setup and an existing conversation, confirm the normalized input and linked assistant in history, check the metadata count, and verify committed history after a backend process restart. Review the expected FAILED behavior with an authorized controlled failure. Manual verification and milestone acceptance remain pending.
+
+## Source publication for independent review
+
+Ayush approved source publication on 29 December 2026. Local and GitHub main matched `b814c9fd3af318d1ce3e2cf410c407807341ef1b`. The feature commit contains only the ten files listed above. The targeted credential scan found no matches in the staged files, and the staged file list contained no .env, generated or unrelated files. The staged whitespace check identified one extra blank line at the end of `backend/tests/conftest.py`. The approved changes were committed as reviewed.
+
+- Feature branch `feat/m3-s3-persistence-first-chat`
+- Source commit `05b7373077727543d2d42e1b0bcbf6a0b39ca28d`
+- [Draft PR #3 targeting main](https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/3)
+- Final local Git status was clean. The feature branch tracked its remote with zero commits ahead or behind.
+- Verification remains the recorded implementation run of 91 passed, 0 skipped and one existing warning. Manual verification and acceptance remain pending.
