@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-29 — M3-S3 formally accepted (Chat 3 / Node 1 / Day 4)
+
+- Ayush explicitly accepted M3-S3 — Persistence-first chat — on 2026-12-29, after technical verification and manual cleanup. Formal record: `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md` (records commit `20d0fd4e63fe4fde5d8d25920a350a969ae63e82`).
+- Accepted source head `50ff8f732d695182d9b914542f779f54cdde0b64` remains on open draft PR #3. Ayush explicitly instructed no merge yet; separate source checkpoint approval and verification pending. No new source changes, database activity, deployment or M3-S4 implementation. M3-S1/S2 dates preserved.
+
 ## 2026-12-29 — M3-S3 technical verification completed (Chat 3 / Node 1 / Day 4)
 
 - Corrected source head `50ff8f732d695182d9b914542f779f54cdde0b64` remains on open draft PR #3. Codex reported 24 focused and 91 full-suite tests passed, 0 skipped, one existing warning. Ayush manual fake-model success/failure, actual restart, metadata listing and exact cleanup passed; ChatGPT reviewed screenshots. Detailed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_ChatGPT_Review.md`.
