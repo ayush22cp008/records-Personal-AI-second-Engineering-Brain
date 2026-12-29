@@ -4,6 +4,7 @@ Overall project state for **Personal AI Engineering Brain** as of 2026-12-29.
 
 - **Current Phase:** Step 1 — Personal Coding Partner; M1 and M2 accepted/closed; M3-S1 accepted/closed (2026-12-28), source checkpoint verified (2026-12-29); M3-S2 is next and not yet started. Step 1 remains in progress overall.
 - **Active Reasoning Brain:** ChatGPT
+- **Primary implementation agent:** Codex (approved 2026-12-29); Antigravity backup. Onboarding complete; see DECISIONS.md.
 - **Last Closed Chat:** Chat 2 (closed by Ayush on 2026-12-28)
 - **Active Chat:** Chat 3 (resumed 2026-12-29)
 - **Active Node:** Node 1 (continues; not reset by chat closure)
