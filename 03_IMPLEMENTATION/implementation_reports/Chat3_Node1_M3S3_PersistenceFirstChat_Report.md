@@ -2,7 +2,7 @@
 
 Chat 3 / Node 1 / Day 4 / 29 December 2026  
 Executor: Codex  
-Status: Ready for ChatGPT review. Ayush performs manual verification and decides acceptance.
+Status: Technical verification completed; formal Ayush acceptance and separate PR #3 merge approval pending. Earlier implementation/publication snapshots below are historical.
 
 ## Preflight
 
@@ -67,3 +67,7 @@ Removed one extra blank line at EOF in `backend/tests/conftest.py`, retaining th
 - `.\.venv\Scripts\python.exe -m pytest -q -ra --tb=no` returned 91 passed, 0 skipped and 1 warning in 4.36s. Both warnings were the existing Starlette TestClient/httpx deprecation. No live provider requests were made.
 - Read-only preflight and postflight verified PostgreSQL 19.0 on localhost:5433, personal_ai_brain_test, personal_ai_app, revision 0001_initial and zero application rows. Integration tests used existing schema and cleaned only test-owned fixtures.
 - Project interpreter pip check, staged whitespace check and `git diff --check main...HEAD` passed. Ayush’s manual verification and acceptance remain pending.
+
+## Manual verification outcome — 29 December 2026
+
+Ayush completed manual success, failure, persisted history, actual process restart, metadata-only listing and guarded cleanup on corrected head `50ff8f732d695182d9b914542f779f54cdde0b64`. ChatGPT reviewed screenshots. All passed; isolated test DB restored to zero application rows, revision 0001_initial. [Independent review and detailed manual evidence](Chat3_Node1_M3S3_ChatGPT_Review.md) is the primary evidence record. No live Groq calls. Formal acceptance and separate merge authorization pending; no source edits, main migration, deployment or S4 authorized.
