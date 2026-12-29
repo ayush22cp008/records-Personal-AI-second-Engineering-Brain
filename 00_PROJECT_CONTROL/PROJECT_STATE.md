@@ -6,7 +6,7 @@ Overall project state for **Personal AI Engineering Brain** as of 2026-12-30 (IS
 - **Active Reasoning Brain:** ChatGPT
 - **Primary implementation agent:** Codex (approved 2026-12-29); Antigravity backup. Onboarding complete; see DECISIONS.md.
 - **Last Closed Chat:** Chat 3 (closed by Ayush on 2026-12-30 IST)
-- **Active Chat:** None — Chat 3 closed; Chat 4 designated next, activates when Ayush opens it.
+- **Active Chat:** Chat 4 — active (opened by Ayush on 2026-12-30 IST).
 - **Active Node:** Node 1 (continues; not reset by chat closure)
 - **Project Day:** Day 5 on 2026-12-30 (IST). Count by calendar date: 26 Dec = Day 1; 27 Dec = Day 2; 28 Dec = Day 3; 29 Dec = Day 4; 30 Dec = Day 5. Chats and sessions do not independently increment/reset the day.
 - **Source Repository:** `https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain`
@@ -24,6 +24,6 @@ Overall project state for **Personal AI Engineering Brain** as of 2026-12-30 (IS
 - **M3-S2 checkpoint:** Codex's scoped implementation and review corrections were merged through source PR #2; accepted head `ed74d360769dd71550ea49f9f5e32671407c2344`, verified remote main `b814c9fd3af318d1ce3e2cf410c407807341ef1b`.  Reported full suite 67 passed, 0 skipped, 1 warning; Ayush's actual process restart, metadata listing and exact test fixture cleanup verified. Detailed evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ConversationAndMessagePersistence_Report.md`; review: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S2_ChatGPT_Review.md`.
 - **M3-S3 acceptance:** `06_APPROVALS/approved/Chat3_Node1_Acceptance_Step1_Milestone3S3_PersistenceFirstChat.md` (2026-12-29).
 - **M3-S3 checkpoint:** corrected source head `50ff8f732d695182d9b914542f779f54cdde0b64`, PR #3 merged into main at `60c4a4052f4cd185d669c9024463408b717e4bfa` on 2026-12-30 IST, exact accepted-head comparison shows zero file differences. Local synchronization verified: HEAD and origin/main match, clean tree; source checkpoint CLOSED. Manual fake-model success/failure, actual restart persistence, metadata listing and exact cleanup passed; zero test rows, unchanged revision. Evidence: `03_IMPLEMENTATION/implementation_reports/Chat3_Node1_M3S3_ChatGPT_Review.md`.
-- **Immediate next action:** M3-S3 accepted, merged, synchronized and closed. Resume in Chat 4 / Node 1; count day by actual IST calendar date (Day 5 if still 2026-12-30). Read handoff, records, approved M3 plan and source baseline; prepare S4 scoped instruction and obtain separate approval before implementation. M3-S4 not started. Do not reset day/node.
+- **Immediate next action:** M3-S4 scoped local implementation and guarded isolated PostgreSQL tests APPROVED by Ayush on 2026-12-30 IST. See `03_IMPLEMENTATION/prompts/Chat4_Node1_Instruction_M3S4_RetryRecoveryAndConcurrency.md` (approval commit `13fd34cfab130594d31d48bb8121e693afa4d9fb`). Codex execution/preflight pending; no S4 implementation or tests yet verified. M3-S5 remains separate. ChatGPT reviews and Ayush manually verifies and accepts.
 - **Authorization boundaries:** No source commit/push, PR merge, or deployment unless Ayush separately approves. The main database migration is a later controlled step; never treat the test DB migration as having populated the main DB.
 - **07_MONITOR:** Not active / not created
