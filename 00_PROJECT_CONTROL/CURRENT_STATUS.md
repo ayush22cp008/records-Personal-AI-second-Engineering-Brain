@@ -1,6 +1,12 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3-S5 final peer review passed; manual verification approved (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+## Latest authoritative status — M3 accepted and merged (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+
+Ayush accepted M3-S5 and M3. PR #5 merged to GitHub main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3` with zero file differences from the tested commit. Local fast-forward pending due to read-only Git metadata. [Closure](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3_Closure.md) and [acceptance with manual evidence](../06_APPROVALS/approved/Chat4_Node1_Acceptance_M3S5_and_Milestone3.md).
+
+Ayush verified 11 focused cases, live retry, normal chat, restart durability and zero remaining test rows. The main database remains unmigrated. M4 has not started.
+
+## Historical status — M3-S5 final peer review passed; manual verification approved (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
 
 - Codex consolidated corrections and guarded regression completed (138 passed, 0 skipped, 1 existing warning). Draft source PR #5 reviewed head `f1dd29c93648a9831299353681f6e4e4ab6359bc`, base `c3f662f9da9e863d4070b9828b908c64abe49664`, exact 13 approved files and clean local head. No new peer-review blocker. Grok final independent review replaced Claude due to usage limit; Claude's prior independent findings remain recorded; neither Grok nor ChatGPT independently reran the full suite.
 - Ayush approved final peer-review reconciliation and starting manual verification. Use [combined reconciliation and manual verification runbook](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5_FinalPeerReview_ManualVerification.md), records commit `c4a2f4df08ca0401ab545e0e175a125f7adc04fa`. It calls for deterministic recovery checks, guarded loopback HTTP with synthetic data, no more than two live Groq SDK calls, actual restart, and exact owned-row cleanup. Helper syntax checked only by ChatGPT; no actual manual results yet. Main database, source merge, formal M3 acceptance and M4 remain separate pending approvals.
