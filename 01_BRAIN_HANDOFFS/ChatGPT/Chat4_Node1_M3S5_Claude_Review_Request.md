@@ -1,0 +1,21 @@
+# Claude independent review request — M3-S5 / whole codebase M1–M3
+
+Chat 4 / Node 1 / Day 5 / 30 December 2026 (IST).
+Ayush requested Claude as a required independent peer-review gate. This is a sequential handoff request, not source implementation authorization. Activate Claude in a separate session only when Ayush chooses. ChatGPT remains the active reasoning brain until handoff.
+
+## Evidence baseline
+
+- [Source at reviewed commit](https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/tree/c3f662f9da9e863d4070b9828b908c64abe49664). Main, local HEAD and origin/main independently identical at review time, clean working tree. Verify actual source ref; stop and report drift.
+- [Records repository](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain). Read General Project Setup, PROJECT_STATE, CURRENT_STATUS, DECISIONS, approved M1–M3 plans/criteria, implementation reports, acceptance records and updated S5 plan. M1/M2 and M3-S1–S4 closed; M3-S5 Stage A investigation complete. Final M3 acceptance is on hold.
+- [Codex Stage A report](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/349ae23fc0f07fc2bd2c49165f708f292deeaffd/03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5A_RegressionAndSecurityInvestigation_Report.md). 108 passed, 0 skips, one warning (reported by Codex); no source edits or live provider calls. Review verified report and actual source, not just summaries.
+- To preserve independence, inspect the source and approved requirements yourself first; then assess Codex's findings. [ChatGPT preliminary review](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/e4bd7f690358a6b39e682120ac7ffd2be62d94a7/03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5A_ChatGPT_Review.md) is available for later reconciliation, not a conclusion you must adopt.
+
+## Review task
+
+Read the entire tracked codebase (M1 frontend baseline, all backend/app modules and tests, config/ignore/examples, requirements and lockfile, migration code and schema, README). Review correctness, architecture and boundaries, API contracts/validation, persistence/transactions/concurrency/fencing/rollback/retry and recovery, LLM integration/approved model and budget limits, privacy/error/log handling, dependency and test coverage, maintainability/docs and operational scope. Verify Codex's six findings independently and identify consequential additional defects or missing tests. For timeout, explicitly distinguish rejecting a result after deadline and canceling a still-running synchronous SDK call. For security, distinguish code and existing evidence from actual exploit or live provider behavior. Source evidence file/line numbers and exact SHA required. If source or records cannot be accessed, report missing files and ask Ayush for authorized access; do not invent results.
+
+Rank verified findings and unverified leads with impact, severity, reason, smallest appropriate fix, verification tests and whether they block M3 acceptance. Separate accepted scope violations from optional/later-phase improvements; never automatically reopen accepted milestones, unless evidence supports a defect. Map findings/evidence to approved M3 AC1–AC12. Provide verdict: recommend pass, pass with non-blocking follow-ups, or hold for corrections. Clearly mark outstanding Ayush live manual verification and advisory evidence limitations. No claims of tests you did not run.
+
+## Boundaries and return
+
+Independent reasoning review only. No direct source edits, DB writes or migrations, credentials/private .env or raw logs, live provider calls, commit/push/merge, deployment, or unrelated feature implementation. No parallel reasoning brains. No additional spending. Ayush retains final authority. Use Claude's established Google Drive records replica, save the review in the matching path 01_BRAIN_HANDOFFS/Claude/Chat4_Node1_M3S5_Claude_Review.md for Ayush to sync into authoritative records repo (adjust identifiers only if actual handoff changes). Return review location and verdict; stop for Ayush and ChatGPT reconciliation. After appropriate corrective changes and regression, targeted peer re-review may be needed. Final M3 acceptance remains Ayush's decision.
