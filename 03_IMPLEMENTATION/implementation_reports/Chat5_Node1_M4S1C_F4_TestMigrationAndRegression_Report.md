@@ -1,7 +1,7 @@
 # M4-S1C — F4 test migration and regression execution report
 
 **Chat 5 / Node 1 / Day 6 / 31 December 2026 IST**  
-**Status: BLOCKED on direct local database connection; manual evidence pending.** Interim report to be updated in this same file when Ayush supplies manual output. Neither action completed or accepted.
+**Status: BLOCKED — manual preflight stopped on other active test database sessions.** Interim report updated with Ayush's terminal evidence; neither action completed or accepted.
 
 ## Authority and baseline
 
@@ -59,3 +59,19 @@ No full regression attempted. No migration postflight PASS, so Action 2 remains 
 ```
 
 No source edits/staging/commit/push/PR, no main database access (recorded unmigrated), no PostgreSQL 16 access/change, no fresh-chain/downgrade, no 0003/S2/S3. Manual result will be attributed to Ayush, not independent Codex migration execution. M4-S1C remains unaccepted. Stop for manual terminal evidence and review.
+
+## Manual execution attempt 1 — quiescence guard stop
+
+**VERIFIED (Ayush-supplied terminal screenshot, not independent Codex execution):** Manual runner launched and reached the following output:
+
+```
+SOURCE STATUS / ALL 7 SHA256 / WHITESPACE GUARDS: PASS
+URL TARGET GUARD: PASS
+Stop all apps/tests/workers using the test DB. Type QUIESCED to confirm: QUIESCED
+INSPECTION CONNECTION CLOSED
+STOP: other sessions on test DB
+```
+
+The screenshot confirms the reviewed local source and URL guards passed, operator entered QUIESCED, and inspection connection closed. **INFERRED from the verified runner's control flow:** read-only actual identity guard was reached and passed before querying the other-session count, but the screenshot does not show the exact identity tuple or count. The manual preflight failed because at least one other session was connected to the isolated test DB. The complete catalog snapshot was not reached, no migration was invoked, and no regression started. Which clients/sessions remain connected is UNKNOWN; no automatic termination or database change authorized.
+
+Next: Ayush closes only known clients using the isolated test DB (including any pgAdmin Query Tool/connection or backend/test worker); keep PostgreSQL running. Do not stop unrelated processes or terminate unknown sessions. Once truly quiescent, rerun the same hash-verified command from the beginning; no migration retry on an uncertain outcome is involved because this attempt stopped before migration. If guard persists, inspect only safe session metadata read-only and report, without querying message contents or terminating sessions. All approval gates and source restrictions remain unchanged.
