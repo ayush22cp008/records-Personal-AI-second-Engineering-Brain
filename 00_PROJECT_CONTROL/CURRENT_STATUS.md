@@ -7,6 +7,8 @@
 
 - Ayush requested Claude as a mandatory independent whole-codebase reviewer before M3-S5/M3 acceptance. Updated S5 plan commit `ac3a806248a207c4a45e5ca2401bd4d05dc7bcd1`: Codex investigation → sequential Claude review of current source and evidence → ChatGPT reconciliation → Ayush-authorized fixes/regression and live verification → Claude recommendation and Ayush final acceptance. No parallel brains, execution or source edits authorized by this planning change.
 
+- Ayush explicitly approved Codex S5-A regression/security investigation on 2026-12-30 IST. [Approved scoped instruction](../03_IMPLEMENTATION/prompts/Chat4_Node1_Instruction_M3S5A_RegressionAndSecurityInvestigation.md) (commit `fdf0a1ab4784af93c0b7c96a6148295a53f93e56`). Execution pending; no corrections, source publication or live provider verification. Claude's sequential review follows the investigation report.
+
 ## Historical status — M3-S4 accepted and remote merge verified, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
 
 - Ayush formally accepted M3-S4 on 2026-12-30 IST and explicitly authorized merging PR #4. [Acceptance record](../06_APPROVALS/approved/Chat4_Node1_Acceptance_Step1_Milestone3S4_RetryRecoveryAndConcurrency.md), records commit `d3294217ed247a3a531ca512eeb76d16a6d33a5d`.
