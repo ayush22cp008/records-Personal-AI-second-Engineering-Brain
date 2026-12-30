@@ -1,6 +1,11 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3-S5 Stage A report reviewed; Claude review pending (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+## Latest authoritative status — Claude review received and reconciled; M3 acceptance hold (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+
+- Ayush supplied Claude independent whole-codebase review (01_BRAIN_HANDOFFS/Claude/Chat4_Node1_M3S5_Claude_Review.md, blob 6b4ef8d77b1db004a239625730006a9fb42d3808). Claude verdict HOLD: invalid DB drivers, unexpected model exceptions leaving PROCESSING, and docs block acceptance. Claude reports scratch Linux 77 passed, 31 PostgreSQL skipped, one warning; Codex's real PG 108 passed / 0 skipped remains primary full-regression evidence.
+- ChatGPT reviewed source and approved contracts; [consolidated review and proposed corrections](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5_ReviewReconciliation.md) (commit `9ca78882ad0abd9a29919c9bbbc3a79e18fb6960`). Recommend narrow fixes and explicit deadline/retry/model policy decisions, with separate follow-ups for migration naming, dependency advisory, host validation and Step 1 idempotency/sequencing. Source clean; no new ChatGPT test/DB/provider execution. Await Ayush approval, then Codex corrections and guarded regression, targeted peer review and live manual verification. M3 acceptance HOLD; no source correction authorized.
+
+## Historical status — M3-S5 Stage A report reviewed; Claude review pending (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
 
 - Codex's Stage A investigation report published at 349ae23fc0f07fc2bd2c49165f708f292deeaffd (main and immutable content match); 108 passed, zero skips, one warning, clean Git and guarded test database cleanup verified by Codex. ChatGPT independently reviewed report and source, with local/remote main verified unchanged. No ChatGPT test rerun or DB/model use.
 - [ChatGPT Stage A review](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5A_ChatGPT_Review.md), commit e4bd7f690358a6b39e682120ac7ffd2be62d94a7: confirmed privacy, documentation, deadline, configuration findings; no M3 acceptance yet. Await independent Claude investigation and reconciliation before deciding fixes.
