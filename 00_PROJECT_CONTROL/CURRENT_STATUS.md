@@ -1,8 +1,10 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3 accepted and merged (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+## Latest authoritative status — M3 accepted, merged and source checkpoint closed (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
 
-Ayush accepted M3-S5 and M3. PR #5 merged to GitHub main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3` with zero file differences from the tested commit. Local fast-forward pending due to read-only Git metadata. [Closure](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3_Closure.md) and [acceptance with manual evidence](../06_APPROVALS/approved/Chat4_Node1_Acceptance_M3S5_and_Milestone3.md).
+Ayush accepted M3-S5 and M3. PR #5 merged to GitHub main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3` with zero file differences from the tested commit. Local main synchronized by Ayush and independently verified clean and identical to the tested source by ChatGPT. Source checkpoint CLOSED. [Closure](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3_Closure.md) and [acceptance with manual evidence](../06_APPROVALS/approved/Chat4_Node1_Acceptance_M3S5_and_Milestone3.md).
+
+Ayush’s terminal screenshot confirms the fast-forward from c3f662f to d890149, 13 files changed (+529/-83), both HEAD and origin/main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3`, and empty final git status. ChatGPT independently verified local main, matching refs, clean working tree and zero file differences from accepted source `f1dd29c93648a9831299353681f6e4e4ab6359bc`. Remote and local source checkpoint CLOSED on 30 December 2026 IST. No additional tests, migration or provider call performed.
 
 Ayush verified 11 focused cases, live retry, normal chat, restart durability and zero remaining test rows. The main database remains unmigrated. M4 has not started.
 
