@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-30 — Claude peer-review gate added to M3-S5
+
+- Ayush requested Claude as a mandatory independent whole-codebase reviewer before M3-S5/M3 acceptance. Updated S5 plan commit `ac3a806248a207c4a45e5ca2401bd4d05dc7bcd1`: Codex investigation → sequential Claude review of current source and evidence → ChatGPT reconciliation → Ayush-authorized fixes/regression and live verification → Claude recommendation and Ayush final acceptance. No parallel brains, execution or source edits authorized by this planning change.
+
 ## 2026-12-30 — M3-S4 source checkpoint closed; S5 planning approved (Chat 4 / Node 1 / Day 5, IST)
 
 - Ayush's screenshot confirms local main fast-forwarded from 60c4a40 to c3f662f (5 files, +524/-24), both HEAD and origin/main equal `c3f662f9da9e863d4070b9828b908c64abe49664`, final git status --short empty. ChatGPT independently read local Git status and both refs and checked GitHub main comparison identical. S4 source checkpoint CLOSED on 30 December 2026 IST. No post-merge test run or DB/provider action claimed.
