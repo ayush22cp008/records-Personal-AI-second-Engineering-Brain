@@ -1,6 +1,12 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — S4 source checkpoint closed; S5 planning, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
+## Latest authoritative status — M3-S5 Stage A report reviewed; Claude review pending (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+
+- Codex's Stage A investigation report published at 349ae23fc0f07fc2bd2c49165f708f292deeaffd (main and immutable content match); 108 passed, zero skips, one warning, clean Git and guarded test database cleanup verified by Codex. ChatGPT independently reviewed report and source, with local/remote main verified unchanged. No ChatGPT test rerun or DB/model use.
+- [ChatGPT Stage A review](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3S5A_ChatGPT_Review.md), commit e4bd7f690358a6b39e682120ac7ffd2be62d94a7: confirmed privacy, documentation, deadline, configuration findings; no M3 acceptance yet. Await independent Claude investigation and reconciliation before deciding fixes.
+- [Claude whole-codebase review request](../01_BRAIN_HANDOFFS/ChatGPT/Chat4_Node1_M3S5_Claude_Review_Request.md), commit 89bd56e5926e615fee9785c024f10bac082fa0a3. Ayush to activate Claude in a separate sequential session; ChatGPT remains active until handoff. No source corrections, live Groq, main DB migration or deployment authorized.
+
+## Historical status — S4 source checkpoint closed; S5 planning, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
 
 - Ayush's screenshot confirms local main fast-forwarded from 60c4a40 to c3f662f (5 files, +524/-24), both HEAD and origin/main equal `c3f662f9da9e863d4070b9828b908c64abe49664`, final git status --short empty. ChatGPT independently read local Git status and both refs and checked GitHub main comparison identical. S4 source checkpoint CLOSED on 30 December 2026 IST. No post-merge test run or DB/provider action claimed.
 - Ayush approved starting M3-S5 planning and security review. ChatGPT performed read-only source/record review; confirmed README and test DB env-example doc gaps, flagged development route validation privacy for investigation. [Proposed S5 plan](../03_IMPLEMENTATION/plans/Chat4_Node1_Plan_M3S5_RegressionSecurityAndManualVerification.md) (records commit `ac3a806248a207c4a45e5ca2401bd4d05dc7bcd1`); execution, source fixes, live provider testing, main DB migration and M3 acceptance remain separately gated. M3 and Step 1 remain in progress.
