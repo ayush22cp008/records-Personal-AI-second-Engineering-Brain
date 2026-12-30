@@ -1,7 +1,7 @@
 # M3-S5 — Final regression, security review, and manual verification
 
 Chat 4 / Node 1 / Day 5 / 30 December 2026 (IST).
-Status: planning and read-only security review explicitly approved by Ayush; proposed execution scope awaiting separate approval. Ayush additionally requested Claude's independent whole-codebase peer review as a required pre-acceptance gate. No S5 automated test, source edit, migration, or live provider call executed during planning.
+Status: planning and read-only security review explicitly approved by Ayush; S5-A Codex investigation and guarded regression APPROVED by Ayush; execution pending (instruction commit fdf0a1ab4784af93c0b7c96a6148295a53f93e56). Ayush additionally requested Claude's independent whole-codebase peer review as a required pre-acceptance gate. No S5 automated test, source edit, migration, or live provider call executed during planning.
 
 ## 1. Verified baseline and objective
 
@@ -23,7 +23,7 @@ Confirmed source observations at the verified commit:
 
 Read-only planning did not access real .env content, database, or Groq, and did not change source.
 
-## 3. Proposed S5-A execution: Codex investigation and regression (separate approval)
+## 3. Approved S5-A execution: Codex investigation and regression (execution pending)
 
 1. Confirm source root, origin, clean main, expected head and actual Python project venv. Stop on drift; never discard local work. Read existing M3 plans, S1–S4 reports, current state, and this plan.
 2. Confirm guarded isolated PostgreSQL test target via existing fixture: explicit TEST_DATABASE_URL, exact identity/version/schema/indexes/constraints/revision 0001_initial and zero app rows before writes. Do not silently substitute DATABASE_URL, recreate/migrate main or test DB, access PostgreSQL 16, truncate or blanket-delete. If mismatch, stop. Only clean owned fixture rows and verify zero app rows/revision after tests. Existing S1 evidence covers fresh migration; fresh DB re-creation not required for this final regression unless evidence is insufficient and Ayush separately approves a dedicated disposable DB.
