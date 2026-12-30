@@ -54,3 +54,7 @@ Local branch still main, HEAD and origin/main still baseline d8901497ef5e81d40d0
 No source or environment alteration, database connection, live model call, test rerun, fresh/downgrade/0003 work, or source publication. Test DB remains recorded at 0002 from accepted manual evidence; main DB not accessed/recorded unmigrated; PG16 untouched. M1–M3 closed; M4 in progress.
 
 **Next gate:** stop for review of permission blocker. Ayush may explicitly authorize a guarded manual local Git publication command (same exact seven-file scope and checks), then provide actual evidence to verify and create the draft PR under the already approved publication scope. Do not alter sandbox protection or bypass the reviewed local Git sequence. This same report can be updated following successful execution. Merge remains a separate gate.
+
+## Authorized retry — same permission blocker
+
+Ayush requested one more PR-publication attempt. Rechecked live GitHub main at the accepted baseline, no matching branch or PR, local main/HEAD/origin/main and exact working-copy status, all seven SHA256 values, protected files and whitespace. All guards passed. Retried the same approved `git switch -c feat/m4-s1c-f4-constraint-alignment`: exit 1, same permission denied on .git/refs/heads/feat/m4-s1c-f4-constraint-alignment.lock. Post-attempt local main, baseline, seven-file status and empty staging unchanged. No branch or commit created, push or PR attempted. Stop on permission failure; guarded user-side publication remains the proposed next action. No DB/test/source edits.
