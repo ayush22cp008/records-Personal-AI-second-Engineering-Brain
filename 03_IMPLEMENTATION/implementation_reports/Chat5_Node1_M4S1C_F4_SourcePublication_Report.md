@@ -1,7 +1,7 @@
 # M4-S1C F4 — approved source publication report
 
 **Chat 5 / Node 1 / Day 6 / 31 December 2026 IST**  
-**Status: BLOCKED at local Git branch creation — no source publication occurred.** M4-S1C F4 formally accepted by Ayush, but draft PR publication remains incomplete. 
+**Status: PASS — approved source publication complete; draft PR #6 created and verified, not merged.** M4-S1C F4 formally accepted by Ayush; awaiting ChatGPT draft review and separate merge authorization. Earlier local Git permission failures below are historical. 
 
 ## Authority and accepted evidence
 
@@ -58,3 +58,36 @@ No source or environment alteration, database connection, live model call, test 
 ## Authorized retry — same permission blocker
 
 Ayush requested one more PR-publication attempt. Rechecked live GitHub main at the accepted baseline, no matching branch or PR, local main/HEAD/origin/main and exact working-copy status, all seven SHA256 values, protected files and whitespace. All guards passed. Retried the same approved `git switch -c feat/m4-s1c-f4-constraint-alignment`: exit 1, same permission denied on .git/refs/heads/feat/m4-s1c-f4-constraint-alignment.lock. Post-attempt local main, baseline, seven-file status and empty staging unchanged. No branch or commit created, push or PR attempted. Stop on permission failure; guarded user-side publication remains the proposed next action. No DB/test/source edits.
+
+## Successful approved manual Git publication and draft PR creation
+
+Ayush approved the guarded manual procedure after two direct local Git permission failures. His two supplied terminal screenshots show the verified source preflight and exact seven-file staging PASS, feature branch created, commit verification PASS, push of only the feature branch, remote branch PASS and remote main unchanged PASS, clean tracking status and PUBLICATION SUCCESS. Manual command verified working-copy SHA256, normalized Git blobs, exact staged/committed file set, parent and whitespace before push. No secret files staged. Ordinary Git LF-to-CRLF warnings on Python files did not change their reviewed working-copy bytes. No new source edits.
+
+**VERIFIED independently by Codex (read-only Git and GitHub):**
+
+- Local branch: feat/m4-s1c-f4-constraint-alignment; local HEAD, origin feature tracking ref and live GitHub branch head: `a9d14ebf6d14a03983248556e3799922997c305f` (commit message: Align historical PostgreSQL CHECK constraint names).
+- Single parent: `d8901497ef5e81d40d0797dfe576e7af99d5ecc3`; local main, origin/main and live GitHub main all remain equal to that baseline.
+- Remote compare: ahead by 1, behind by 0, one commit, exact seven reviewed files, 538 insertions / 61 deletions. Applied 0001, ORM/base and Alembic env unchanged; committed diff and cached whitespace checks pass. All seven approved SHA256 values above reverified unchanged; each committed blob equals normalized local reviewed file. Final status clean:
+```
+## feat/m4-s1c-f4-constraint-alignment...origin/feat/m4-s1c-f4-constraint-alignment
+```
+
+Committed blob evidence:
+
+| Path | Status | Committed blob SHA |
+|---|---|---|
+| README.md | M | 55dddde843ec97d1c137bfb571897ffa44a348c7 |
+| backend/.env.example | M | 3eccc0075686a2acd251950ea5aaf5e8da0e34ad |
+| backend/tests/conftest.py | M | 53b0fa6122bb04c7ce48369d8abdbfcb0f6eadad |
+| backend/tests/test_db_foundation.py | M | 6c6c9e176650fc95c8f7e6bb70236a2d85a2c986 |
+| backend/alembic/versions/0002_align_check_names.py | A | cbaa695ace223d076ca0aac37f82f513f16491ad |
+| backend/tests/schema_guard.py | A | ee131aa36005d218d85a1d59c012cea1917cf7e5 |
+| backend/tests/test_f4_constraint_alignment.py | A | 268b889a6dc18d29be22e04bad976f28117fef0e |
+
+### Draft PR
+
+- [Draft PR #6 — M4-S1C F4: align historical PostgreSQL CHECK constraint names](https://github.com/ayush22cp008/Personal-AI-second-Engineering-Brain/pull/6)
+- Created by Codex through GitHub after verifying Ayush's successful manual commit/push and no conflicting PR. Independent PR readback: open, draft=true, merged=false, base main at d8901497ef5e81d40d0797dfe576e7af99d5ecc3, head feat/m4-s1c-f4-constraint-alignment at a9d14ebf6d14a03983248556e3799922997c305f, head repository correct, one commit and exactly seven filenames matching local committed diff. 538 additions, 61 deletions. Main rechecked at baseline after creation. GitHub reported mergeable on readback, but no merge action taken.
+- PR body links approved instruction and source/DB reports; attributes 170-test result and actual migration to Ayush, notes no fresh-chain/downgrade, main unmigrated, PG16 untouched. No new regression or DB evidence claimed.
+
+**Final disposition:** publication complete; permission blocker resolved through explicitly authorized manual local Git operations, not a sandbox bypass by the agent. No source modifications in publication task, no DB operation, live call, main sync, ready-for-review transition or merge. M4-S1C accepted; M4 remains in progress. Stop for ChatGPT draft review and Ayush's separate merge authorization.
