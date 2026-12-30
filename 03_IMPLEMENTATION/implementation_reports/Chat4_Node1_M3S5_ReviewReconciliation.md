@@ -1,7 +1,7 @@
 # M3-S5 — Claude/Codex/ChatGPT review reconciliation and proposed corrections
 
 Chat 4 / Node 1 / Day 5 / 30 December 2026 IST.
-Status: independent reports received and reconciled; HOLD M3 acceptance. Proposed correction scope awaiting Ayush approval. No source edits, migrations, test reruns or live provider calls by ChatGPT.
+Status: independent reports received and reconciled; HOLD M3 acceptance. Consolidated correction scope approved by Ayush; see decision addendum below. No source edits, migrations, test reruns or live provider calls by ChatGPT.
 
 ## Evidence
 
@@ -32,3 +32,9 @@ Status: independent reports received and reconciled; HOLD M3 acceptance. Propose
 ## Gate after approval
 
 Ayush explicitly decides this consolidated narrow scope and F1/F3/F7 policy semantics. Codex executes approved fixes only; focused tests plus full guarded PostgreSQL regression (zero skipped), pip check, whitespace, redacted privacy checks, clean fixture counts/revision and report. If a new issue requires material change, stop for decision. ChatGPT and Claude targeted review of exact diff/evidence before source publication/merge and Ayush's live HTTP/PostgreSQL/Groq verification with actual process restart and guarded cleanup. Source commits/push/PR/merge separately approved. Final AC1–AC12 evidence and Ayush formal M3 acceptance still pending. M3/Step 1 remain in progress.
+
+## Ayush final decision and approval — 30 December 2026 IST
+
+Ayush approved all consolidated corrections, with Claude's timeout and configurable-model choices superseding ChatGPT's preliminary recommendations. Keep existing recovery thresholds and user-triggered recovery. Default 90s / configurable 120s budget is best-effort attempt scheduling and SDK timeout, not hard cancellation; late valid replies permitted only while token owns PROCESSING. Retain backend-configurable nonempty model ID and current approved GPT-OSS 120B; no routing/multiple models. Clarify long Retry-After manual vs automatic retry; all remaining narrow corrections and deferrals approved. One local implementation task/report, not separate PRs. Approved instruction: `03_IMPLEMENTATION/prompts/Chat4_Node1_Instruction_M3S5_ConsolidatedCorrections.md` (commit `02550ab2b0d1cf3e7a95b558ecd202c64127095f`). No source publication, live provider, main DB migration or M3 acceptance authorized.
+
+The earlier dispositions remain historical review recommendations, not overriding policy. Follow the approved instruction.
