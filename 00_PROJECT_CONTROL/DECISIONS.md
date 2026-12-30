@@ -4,6 +4,13 @@ Important project-level decisions for **Personal AI Engineering Brain**.
 
 _Note: This file is the primary project-level decision log. Do not create a separate `PROJECT_DECISION_RECORD.md`._
 
+## M3-S5 consolidated correction approval — 30 December 2026 IST (Chat 4 / Node 1 / Day 5)
+
+- Ayush approved all scoped corrections in one local implementation and regression task, governed by [the approved instruction](../03_IMPLEMENTATION/prompts/Chat4_Node1_Instruction_M3S5_ConsolidatedCorrections.md) (commit `02550ab2b0d1cf3e7a95b558ecd202c64127095f`). This supersedes preliminary S5 review recommendations where they differ.
+- Accept valid late provider responses only while the attempt retains ownership; timing limits govern best-effort scheduling and SDK timeout, not hard cancellation. Keep the backend model configurable, with the current approved model unchanged; no model routing or additional models in this task.
+- Preserve retry eligibility: PENDING after 30 seconds, PROCESSING after 150 seconds, FAILED immediately, with explicit user-triggered recovery and fencing. Expiration is not an automatic retry, cancellation, or proof of a crash.
+- Scope and deferrals are defined by the approved instruction. No source publication, live provider call, main database changes, M3 acceptance or M4 authorized.
+
 ## Recorded Decisions
 
 ### STEP1-001 — Step 1 product purpose and workflow scope
