@@ -1,6 +1,11 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3-S4 accepted and remote merge verified, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
+## Latest authoritative status — S4 source checkpoint closed; S5 planning, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
+
+- Ayush's screenshot confirms local main fast-forwarded from 60c4a40 to c3f662f (5 files, +524/-24), both HEAD and origin/main equal `c3f662f9da9e863d4070b9828b908c64abe49664`, final git status --short empty. ChatGPT independently read local Git status and both refs and checked GitHub main comparison identical. S4 source checkpoint CLOSED on 30 December 2026 IST. No post-merge test run or DB/provider action claimed.
+- Ayush approved starting M3-S5 planning and security review. ChatGPT performed read-only source/record review; confirmed README and test DB env-example doc gaps, flagged development route validation privacy for investigation. [Proposed S5 plan](../03_IMPLEMENTATION/plans/Chat4_Node1_Plan_M3S5_RegressionSecurityAndManualVerification.md) (records commit `855d25955d938e96d12dee5ccd0f4a2971db2621`); execution, source fixes, live provider testing, main DB migration and M3 acceptance remain separately gated. M3 and Step 1 remain in progress.
+
+## Historical status — M3-S4 accepted and remote merge verified, 30 December 2026 (Chat 4 / Node 1 / Day 5, IST)
 
 - Ayush formally accepted M3-S4 on 2026-12-30 IST and explicitly authorized merging PR #4. [Acceptance record](../06_APPROVALS/approved/Chat4_Node1_Acceptance_Step1_Milestone3S4_RetryRecoveryAndConcurrency.md), records commit `d3294217ed247a3a531ca512eeb76d16a6d33a5d`.
 - Independent review and Ayush manual verification passed (review commit `9eb864b55d54050eebb237abe0ebabc521ddcb9a`). Codex reported 108 full-suite tests passed; Ayush independently ran 17 focused tests and manual fake-model/real PostgreSQL verification, cleanup zero rows and unchanged revision. One existing non-blocking warning; no new post-merge test run claimed.
