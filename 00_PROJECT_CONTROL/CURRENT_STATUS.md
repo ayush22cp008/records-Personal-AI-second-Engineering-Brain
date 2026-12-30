@@ -1,6 +1,10 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M3 accepted, merged and source checkpoint closed (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
+## Latest authoritative status — Chat 4 closed; M4 planning next (Node 1 / Day 5, 30 December 2026 IST)
+
+Ayush chose a new chat because of conversation length. M1–M3 accepted and closed; clean local and remote main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3`. [Chat 4 handoff](../01_BRAIN_HANDOFFS/ChatGPT/Chat4_Node1_Day5_End_Handoff.md) (records commit `234ac844fa7f7343b86d97a16f7385c7b7c7fe8a`). Chat 5 designated next on the same calendar day, Node 1 unchanged. M4 planning/investigation next, including approved idempotency and conversation sequencing prerequisites before send UI. No M4 source implementation, main DB migration or deployment authorized by chat closure.
+
+## Historical status — M3 accepted, merged and source checkpoint closed (Chat 4 / Node 1 / Day 5, 30 December 2026 IST)
 
 Ayush accepted M3-S5 and M3. PR #5 merged to GitHub main at `d8901497ef5e81d40d0797dfe576e7af99d5ecc3` with zero file differences from the tested commit. Local main synchronized by Ayush and independently verified clean and identical to the tested source by ChatGPT. Source checkpoint CLOSED. [Closure](../03_IMPLEMENTATION/implementation_reports/Chat4_Node1_M3_Closure.md) and [acceptance with manual evidence](../06_APPROVALS/approved/Chat4_Node1_Acceptance_M3S5_and_Milestone3.md).
 
