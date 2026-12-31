@@ -1,6 +1,14 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — Chat 6 resumed (Node 1 / Day 6, 31 December 2026 IST)
+## Latest authoritative status — M4-S2/S3 partial implementation blocked (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
+
+Ayush supplied [Codex's partial implementation report](../03_IMPLEMENTATION/implementation_reports/Chat5_Node1_M4S2S3_ConsolidatedBackendImplementation_Report.md) (records commit `cdf5120cf9abec026312db63ed02e3943e5b5131`). Codex implemented draft admission/queue/worker/API and test changes but stopped at offline-verification blocker. First guarded run interrupted: 157 passed, two failed, two warnings, internal error; exact failing assertions not recovered. Second stalled after refined local socketpair guard; no completed result. Windows TestClient/self-pipe interference is evidenced in first attempt; second stall's actual cause remains unknown. Test coverage/docs incomplete, real PostgreSQL 0003 and full integration unexecuted. No acceptance.
+
+ChatGPT independently verified source root/origin, local HEAD/origin/main/live GitHub main `59360390e4dcdbe8559b9c7afa7fb4d52cf3be88`, exact 23 tracked and seven untracked files, all 30 SHA256s matching report, empty staged diff, zero F4 tree differences. Inspected key draft admission, claim/finalization, worker and API/test source read-only; not a full correctness review or test rerun. Preserve all uncommitted changes. No database/provider execution, source edits or publication by ChatGPT.
+
+Next recommendation awaiting Ayush approval: scoped offline-only harness investigation before fixes, isolate pure tests versus in-process HTTP tests, bounded test deadlines and safe guard verification; recover specific failures and identify stall cause with evidence. If required, ask separately for user-run guarded manual offline verification rather than weakening controls. After evidence, approved corrections and completion of original S2/S3 tests/docs, review coherent source before separately authorizing 0003 migration and fake-only PG integration. M4-S1/S2/S3 remain open; source publication, main migration/live model, frontend work and later M4 stages not authorized.
+
+## Historical status — Chat 6 resumed (Node 1 / Day 6, 31 December 2026 IST)
 
 Ayush explicitly resumed in Chat 6, remaining on Node 1/Day 6. ChatGPT read the pinned Chat 5 handoff, current project-control records, M4 plan, [Codex Chat 2 handoff](../01_BRAIN_HANDOFFS/Antigravity/Codex_Chat2_Node1_Day6_End_Handoff.md) and approved consolidated instruction. Read-only source preflight verified correct workspace/origin, local main HEAD/origin/main/live GitHub main `59360390e4dcdbe8559b9c7afa7fb4d52cf3be88`, zero tree differences from tested F4 head, exactly six tracked modifications and two untracked S1D files, all eight SHA256 fingerprints matching the accepted instruction, no staged changes, and passing whitespace checks (normal LF-to-CRLF notices only). No published S2/S3 implementation report at preflight. No fresh DB/test/provider execution. Preserve the reviewed patch.
 
