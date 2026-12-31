@@ -1,0 +1,209 @@
+# Chat 7 isolated PostgreSQL verification review
+
+Prepared offline against source main `59360390e4dcdbe8559b9c7afa7fb4d52cf3be88`. This package is for review. The PostgreSQL server has not been contacted. Review and explicit live approval, an exclusive execution window, and the controls below are required before credential entry.
+
+## Read-only invocation
+
+Use `C:/Program Files/PostgreSQL/19/bin/psql.exe -X -W -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5433 -U personal_ai_app -d personal_ai_brain_test` in a dedicated ordinary Windows console. Use a fresh child environment with only Windows runtime variables needed to launch the executable, plus the PostgreSQL settings below. Exclude inherited PG variables, proxies, alternate configuration and credentials. Pin `PGPASSFILE` and `PGSERVICEFILE` to nonexistent paths under a controlled empty directory and `PSQL_HISTORY=NUL`. Use a watchdog outside the console with a 180-second total limit including the hidden prompt and all batches. On expiry terminate the child and confirm exit. Keep the same session throughout an invocation. Compare between batches before sending the next batch.
+
+```text
+PGCONNECT_TIMEOUT=5
+PGOPTIONS=-c default_transaction_read_only=on -c search_path=pg_catalog -c lock_timeout=1000 -c statement_timeout=3000
+```
+
+### Batch 1 — identity and exclusivity
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT pg_catalog.current_database(), session_user, current_user,
+       pg_catalog.inet_server_addr(), pg_catalog.inet_server_port(),
+       pg_catalog.current_setting('server_version_num')::pg_catalog.int4,
+       pg_catalog.current_setting('transaction_read_only'),
+       pg_catalog.current_setting('transaction_isolation'),
+       pg_catalog.current_schemas(true),
+       pg_catalog.current_setting('lock_timeout'),
+       pg_catalog.current_setting('statement_timeout'),
+       (SELECT pg_catalog.count(*) FROM pg_catalog.pg_stat_activity
+        WHERE datname = pg_catalog.current_database()
+          AND pid <> pg_catalog.pg_backend_pid());
+```
+
+Require exactly one row with the approved database and both roles, 127.0.0.1, 5433, version number 190000–199999, on, repeatable read, {pg_catalog}, 1s, 3s and zero competing sessions. Any discrepancy ends the invocation with ROLLBACK if still connected.
+
+### Batch 2 — relation safety and application namespace
+
+```sql
+SELECT c.relname, c.relkind, c.relpersistence, a.amname, c.relispartition,
+       c.relrowsecurity, c.relforcerowsecurity, c.relhasrules
+FROM pg_catalog.pg_class c
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_catalog.pg_am a ON a.oid = c.relam
+WHERE n.nspname = 'public' AND c.relkind IN ('r','p','v','m','f','S')
+ORDER BY c.relname;
+
+SELECT c.relname, t.tgname, t.tgisinternal, t.tgenabled, t.tgtype,
+       co.conname, co.contype, pn.nspname, p.proname
+FROM pg_catalog.pg_trigger t
+JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+JOIN pg_catalog.pg_namespace pn ON pn.oid = p.pronamespace
+LEFT JOIN pg_catalog.pg_constraint co ON co.oid = t.tgconstraint
+WHERE n.nspname = 'public'
+ORDER BY c.relname, co.conname, p.proname;
+
+SELECT 'rule' AS object_kind, c.relname, r.rulename AS object_name
+FROM pg_catalog.pg_rewrite r
+JOIN pg_catalog.pg_class c ON c.oid = r.ev_class
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+UNION ALL
+SELECT 'policy', c.relname, p.polname
+FROM pg_catalog.pg_policy p
+JOIN pg_catalog.pg_class c ON c.oid = p.polrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+UNION ALL
+SELECT 'inheritance', child.relname, parent.relname
+FROM pg_catalog.pg_inherits i
+JOIN pg_catalog.pg_class child ON child.oid = i.inhrelid
+JOIN pg_catalog.pg_class parent ON parent.oid = i.inhparent
+JOIN pg_catalog.pg_namespace n ON n.oid = child.relnamespace
+JOIN pg_catalog.pg_namespace pn ON pn.oid = parent.relnamespace
+WHERE n.nspname = 'public' OR pn.nspname = 'public';
+
+SELECT 'function' AS object_kind, p.proname AS object_name
+FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+UNION ALL
+SELECT 'operator', o.oprname
+FROM pg_catalog.pg_operator o JOIN pg_catalog.pg_namespace n ON n.oid = o.oprnamespace
+WHERE n.nspname = 'public'
+UNION ALL
+SELECT 'unexpected type', t.typname
+FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+WHERE n.nspname = 'public' AND NOT (
+    (t.typtype = 'c' AND EXISTS (
+        SELECT 1 FROM pg_catalog.pg_class c
+        WHERE c.oid = t.typrelid AND c.reltype = t.oid
+          AND c.relnamespace = n.oid AND c.relkind = 'r'
+          AND c.relname IN ('alembic_version','conversations','messages')
+    )) OR EXISTS (
+        SELECT 1 FROM pg_catalog.pg_type base
+        JOIN pg_catalog.pg_class c ON c.oid = base.typrelid AND c.reltype = base.oid
+        WHERE base.typarray = t.oid AND t.typelem = base.oid AND base.typtype = 'c'
+          AND c.relnamespace = n.oid AND c.relkind = 'r'
+          AND c.relname IN ('alembic_version','conversations','messages')
+    )
+)
+UNION ALL
+SELECT 'event trigger', e.evtname FROM pg_catalog.pg_event_trigger e;
+
+SELECT n.nspname, pg_catalog.pg_get_userbyid(n.nspowner), n.nspacl,
+       pg_catalog.pg_get_userbyid(d.datdba), d.datacl
+FROM pg_catalog.pg_namespace n
+CROSS JOIN pg_catalog.pg_database d
+WHERE n.nspname = 'public' AND d.datname = pg_catalog.current_database();
+
+SELECT r.rolname, r.rolsuper,
+       pg_catalog.has_schema_privilege(r.oid, n.oid, 'CREATE') AS can_create,
+       pg_catalog.has_schema_privilege(r.oid, n.oid, 'USAGE') AS can_use,
+       pg_catalog.has_database_privilege(r.oid, d.oid, 'CONNECT') AS can_connect,
+       pg_catalog.has_database_privilege(r.oid, d.oid, 'TEMP') AS can_create_temp
+FROM pg_catalog.pg_roles r
+CROSS JOIN pg_catalog.pg_namespace n
+CROSS JOIN pg_catalog.pg_database d
+WHERE r.rolcanlogin AND n.nspname = 'public'
+  AND d.datname = pg_catalog.current_database()
+ORDER BY r.rolname;
+
+SELECT g.grantee, g.privilege_type, g.is_grantable, r.rolname AS member_login
+FROM pg_catalog.pg_namespace n
+CROSS JOIN LATERAL pg_catalog.aclexplode(
+    COALESCE(n.nspacl, pg_catalog.acldefault('n', n.nspowner))
+) g
+LEFT JOIN pg_catalog.pg_roles r
+  ON r.rolcanlogin AND CASE WHEN g.grantee = 0 THEN true
+                           ELSE pg_catalog.pg_has_role(r.oid, g.grantee, 'MEMBER') END
+WHERE n.nspname = 'public' AND g.privilege_type = 'CREATE'
+ORDER BY g.grantee, r.rolname;
+```
+
+Require exactly the three expected permanent, ordinary heap tables with all flags false. Require no rules, policies, inheritance, unexpected namespace objects or event triggers. Require exactly the four enabled internal referential-integrity triggers per expected FK, using only pg_catalog RI_FKey_check_ins and RI_FKey_check_upd on the referencing table and RI_FKey_noaction_del and RI_FKey_noaction_upd on the referenced table. Their type masks are 5, 17, 9 and 17 respectively. Verify CREATE grants and login membership against the approved ownership model, including the database owner when public is owned by pg_database_owner. PUBLIC CREATE, unexplained grants, unknown owners, or inability to exclude other DDL during the window are stopping conditions. A point-in-time zero session count alone cannot establish exclusivity.
+
+### Batch 3 — definitions and collision inventory
+
+```sql
+SELECT c.relname, a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod),
+       a.attnotnull, pg_catalog.pg_get_expr(d.adbin, d.adrelid)
+FROM pg_catalog.pg_class c
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid
+LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
+WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
+ORDER BY c.relname, a.attname;
+
+SELECT c.relname, co.conname, co.contype,
+       CASE WHEN co.contype <> 'f' THEN pg_catalog.pg_get_constraintdef(co.oid, true) END,
+       co.convalidated, co.condeferrable, co.condeferred,
+       a.attname, pg_catalog.cardinality(co.conkey), fn.nspname, fc.relname,
+       ARRAY(SELECT fa.attname FROM pg_catalog.unnest(co.conkey) WITH ORDINALITY k(attnum, pos)
+             JOIN pg_catalog.pg_attribute fa ON fa.attrelid = c.oid AND fa.attnum = k.attnum
+             ORDER BY k.pos),
+       ARRAY(SELECT fa.attname FROM pg_catalog.unnest(co.confkey) WITH ORDINALITY k(attnum, pos)
+             JOIN pg_catalog.pg_attribute fa ON fa.attrelid = fc.oid AND fa.attnum = k.attnum
+             ORDER BY k.pos),
+       co.confmatchtype, co.confupdtype, co.confdeltype
+FROM pg_catalog.pg_constraint co
+JOIN pg_catalog.pg_class c ON c.oid = co.conrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_catalog.pg_class fc ON fc.oid = co.confrelid
+LEFT JOIN pg_catalog.pg_namespace fn ON fn.oid = fc.relnamespace
+LEFT JOIN pg_catalog.pg_attribute a
+  ON a.attrelid = c.oid AND a.attnum = co.conkey[1] AND co.contype = 'n'
+WHERE n.nspname = 'public'
+ORDER BY c.relname, co.conname;
+
+SELECT t.relname, i.relname, x.indisunique, x.indisprimary,
+       x.indisvalid, x.indisready, x.indislive,
+       pg_catalog.pg_get_indexdef(i.oid), pg_catalog.pg_get_expr(x.indpred, x.indrelid)
+FROM pg_catalog.pg_index x
+JOIN pg_catalog.pg_class t ON t.oid = x.indrelid
+JOIN pg_catalog.pg_class i ON i.oid = x.indexrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+WHERE n.nspname = 'public'
+ORDER BY t.relname, i.relname;
+
+SELECT c.relname, c.relkind
+FROM pg_catalog.pg_class c
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname IN ('uq_messages_idempotency_key', 'uq_messages_generation_sequence',
+                    'uq_messages_conversation_processing', 'ix_messages_generation_head')
+ORDER BY c.relname;
+```
+
+Compare the full row inventories byte-for-byte where textual against the appropriate `_COLUMNS`, `_CONSTRAINTS`, `_NOT_NULL`, and `_INDEXES` definitions or their `_0003` variants in `backend/tests/schema_guard.py` at the pinned source fingerprints. For 0002 also compare with the frozen baseline in `backend/alembic/versions/0003_generation_queue.py`. Require all index validity, readiness and liveness flags true. Require both FKs validated and immediate, with the single ordered mapping messages.conversation_id → public.conversations.id and messages.in_reply_to_message_id → public.messages.id, and match/update/delete codes s/a/a. At 0002 require no collisions. At 0003 require exactly the four reviewed indexes. Stop on additional rows or deparse drift.
+
+### Batch 4 — revision and counts
+
+Only after the complete catalog matches one expected inventory, read:
+
+```sql
+SELECT version_num FROM ONLY public.alembic_version;
+SELECT (SELECT pg_catalog.count(*) FROM ONLY public.conversations),
+       (SELECT pg_catalog.count(*) FROM ONLY public.messages);
+ROLLBACK;
+```
+
+Require one revision row corresponding to the catalog and counts (0,0). Only strict 0002 qualifies for the write phase. Strict 0003 at initial preflight ends the attempt with current-state evidence. Use a fresh invocation for each postflight.
+
+## Scoped write and regression setup for review
+
+- Start from a clean child environment in backend with the existing venv, `PYTHONDONTWRITEBYTECODE=1`, `PYTHON_DOTENV_DISABLED=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and a synthetic `GROQ_API_KEY`. The installed dotenv honored the switch in an in-memory test. Alembic's static URL is blank. Use a hidden local password prompt and render the SQLAlchemy URL with percent encoding, then parse it back and validate all target fields and an empty query. Keep it only in the appropriate child process, `DATABASE_URL` for Alembic or `TEST_DATABASE_URL` for pytest. Exclude the other URL. Use an external deadline of 120 seconds for Alembic and 900 seconds for serial pytest, including credential entry. Capture diagnostics privately for redaction before reporting. End the sequence on any timeout or indeterminate exit.
+- Pin the effective application path to pg_catalog then public, with public as the explicit startup search path so current_schema() is public and the reviewed unqualified FK deparse remains compatible. Connection settings are `connect_timeout=5` and `options=-c search_path=public -c lock_timeout=1000 -c statement_timeout=3000`. Use these settings for all three client paths. The fixture has explicit libpq options, so PGOPTIONS alone cannot enforce this. A process-scoped SQLAlchemy dialect connect hook is proposed for review. At every real connection validate driver, host, port, database and login before setting the options, reject additional routing parameters, and gate the connection before it reaches Alembic, the fixture or workers. A raw session probe must verify actual identity, public as current schema, exactly {pg_catalog,public} as effective schemas, timeouts, and no temp namespace, then roll back its probe transaction. Keep the fixture's three-second statement and one-second lock limits. Review and validate the exact launcher offline before live approval.
+- For provider isolation keep fake and mocked clients in the tests and deny real Groq calls. Proposed fail-closed process controls are an egress restriction to 127.0.0.1:5433 for PostgreSQL, permitting the local socketpair and in-process HTTP used by the suite, plus validation of native psycopg connection arguments before any libpq call. Python socket auditing alone does not enforce policy on native libpq. Confirm a working restriction under existing permissions before approval. No privilege changes or external sends are in scope.
+- Run the Alembic command once and require a fresh strict 0003 read-only postflight with zero rows. Then run the requested serial pytest command once. Confirm final strict 0003, zero rows, no competing sessions or surviving test workers, and the exact clean-index source checkpoint. Record actual pytest counts, warnings, and AC1–AC5 evidence, with fresh-chain and legacy migration/rollback evidence pending unless separate disposable targets are approved.
+
+The live launcher, exclusive window and credential-entry route are pending. Do not treat the SQL review package as a live-run approval.
+
