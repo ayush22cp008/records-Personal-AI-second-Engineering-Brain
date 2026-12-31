@@ -1,6 +1,12 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M4-S2/S3 partial implementation blocked (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
+## Latest authoritative status — M4-S2/S3 offline blocker localized (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
+
+[Codex investigation report](../05_DEBUGGING/investigations/Chat6_Node1_M4S2S3_OfflineVerificationBlocker_Investigation_Report.md) (records commit `7d903f2cb66cb5364c30d1e22e28164d1c2651b9`): two bounded nonoverlapping pure/mock/static batches 111 + 51 = 162 passed, zero failures/skips, one existing warning. A standalone exact-ephemeral-loopback guarded Windows stdlib socketpair reproduction timed out at listener.accept; no application or pytest imports needed. Harness/runtime blocker reproduced independently of application, but precise OS/sandbox/guard mechanism and historical two failed assertions remain UNKNOWN. All HTTP/TestClient and real PG cases unexecuted in this investigation. ChatGPT independently verified exact 30/30 hashes and paths, empty staged diff, local HEAD/origin/main/live GitHub main still F4, zero F4 comparison difference; no independent test rerun or source edits.
+
+Next proposed, awaiting Ayush's separate approval: manual diagnostic C only in normal PowerShell; exact same narrow guard, process-local secret clearing, 15s child watchdog, no DB/provider/.env/application. Compare output; if pass, separately authorize bounded fake-only TestClient diagnostics, otherwise investigate runtime with evidence. M4-S1/S2/S3 open, original draft coverage/docs still incomplete; no corrections, migration, live provider, publication, or frontend work authorized.
+
+## Historical status — M4-S2/S3 partial implementation blocked (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
 
 Ayush supplied [Codex's partial implementation report](../03_IMPLEMENTATION/implementation_reports/Chat5_Node1_M4S2S3_ConsolidatedBackendImplementation_Report.md) (records commit `cdf5120cf9abec026312db63ed02e3943e5b5131`). Codex implemented draft admission/queue/worker/API and test changes but stopped at offline-verification blocker. First guarded run interrupted: 157 passed, two failed, two warnings, internal error; exact failing assertions not recovered. Second stalled after refined local socketpair guard; no completed result. Windows TestClient/self-pipe interference is evidenced in first attempt; second stall's actual cause remains unknown. Test coverage/docs incomplete, real PostgreSQL 0003 and full integration unexecuted. No acceptance.
 
