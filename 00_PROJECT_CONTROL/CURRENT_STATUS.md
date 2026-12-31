@@ -1,6 +1,12 @@
 # CURRENT_STATUS
 
-## Latest authoritative status — M4-S2/S3 offline blocker localized (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
+## Latest authoritative status — Manual socketpair diagnostic passed (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
+
+Ayush explicitly approved diagnostic C and manually executed the exact guarded command in ordinary VS Code PowerShell from backend using existing venv. User screenshot reviewed by ChatGPT: STEP socketpair begin, GUARD internal pair ephemeral loopback bind only, GUARD exact freshly bound pair listener connect only, GUARD returned socket endpoints verified paired, STEP socketpair roundtrip passed, WATCHDOG exit 0 elapsed_seconds 0.62. Codex managed run had timed out at accept under the same diagnostic. The environment-dependent behavior difference is VERIFIED; precise sandbox/OS/runtime mechanism remains UNKNOWN. This is not application HTTP or database verification. Prior 162 passing non-HTTP tests stand; original two historical failures and remaining HTTP assertions unknown.
+
+Next proposed, awaiting Ayush approval: bounded guarded manual fake-only HTTP verification, minimal TestClient diagnostic first and explicitly pre-inspected remaining HTTP nodes only if it succeeds. Prefer one staged manual procedure with hard failure/timeout stops; no DB, provider, .env, source changes, production app startup or guard weakening. Codex prepares exact safe runner and ChatGPT reviews before user execution. M4-S1/S2/S3 remain open, no implementation corrections/migration/publication/frontend authorized.
+
+## Historical status — M4-S2/S3 offline blocker localized (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
 
 [Codex investigation report](../05_DEBUGGING/investigations/Chat6_Node1_M4S2S3_OfflineVerificationBlocker_Investigation_Report.md) (records commit `7d903f2cb66cb5364c30d1e22e28164d1c2651b9`): two bounded nonoverlapping pure/mock/static batches 111 + 51 = 162 passed, zero failures/skips, one existing warning. A standalone exact-ephemeral-loopback guarded Windows stdlib socketpair reproduction timed out at listener.accept; no application or pytest imports needed. Harness/runtime blocker reproduced independently of application, but precise OS/sandbox/guard mechanism and historical two failed assertions remain UNKNOWN. All HTTP/TestClient and real PG cases unexecuted in this investigation. ChatGPT independently verified exact 30/30 hashes and paths, empty staged diff, local HEAD/origin/main/live GitHub main still F4, zero F4 comparison difference; no independent test rerun or source edits.
 
