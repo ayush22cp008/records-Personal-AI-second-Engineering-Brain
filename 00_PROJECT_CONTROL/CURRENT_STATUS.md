@@ -6,7 +6,7 @@
 
 **VERIFIED blocking test-only defect:** `backend/tests/test_generation_workers_pg.py:22` constructs Settings(app_name=..., groq_api_key=..., database_url=...) without required app_env; `backend/app/config.py:20–23` declares app_env with no default. Will raise missing-argument TypeError before worker assertions. Independent source review only, not executed. No actual application failure proven. Correct with explicit synthetic app_env (production) without altering runtime source; verify/test construction statically or guarded offline only. No authorization to mutate DB; do not introduce known-failing test into real regression.
 
-Next recommendation awaiting Ayush approval: one narrow test correction and preparation (not execution) of exact guarded isolated 0002-to-0003 migration and separate fake-only regression manual procedures, carrying corrected hashes; stop for ChatGPT review before any real DB connection. No source publication, main DB, live provider, dependencies, frontend or further scope. M4-S1/S2/S3 remain open.
+Next: Ayush approved [worker-test correction and isolated PG19 procedure preparation](../03_IMPLEMENTATION/prompts/Chat6_Node1_Instruction_M4S2S3_WorkerTestCorrectionAndIsolatedPGProcedurePreparation.md) (commit `6084b9c5c09337523b365b41dcdbdda4cc5666ac`). Codex fixes only missing synthetic app_env, checks corrected baseline, prepares exact separately gated manual cutover A and regression B procedures. No execution, real DB/provider, migration, publication, main DB or frontend. ChatGPT reviews exact commands before Ayush separately authorizes A and later B after verified A. M4-S1/S2/S3 remain open.
 
 ## Historical status — Manual offline HTTP verification PASSED (Chat 6 / Node 1 / Day 6, 31 December 2026 IST)
 
