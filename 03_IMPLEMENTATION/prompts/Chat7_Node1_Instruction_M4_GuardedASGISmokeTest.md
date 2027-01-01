@@ -1,0 +1,7 @@
+# Chat 7 / Node 1 — M4 guarded ASGI smoke test
+
+Ayush approved this single offline test. Use the exact provider and local transport guard from the [recorded offline launcher exercise](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/d008c0ba46b13dc21cd08d1df47cb68711181af7/03_IMPLEMENTATION/implementation_reports/Chat7_Node1_M4S1DS2S3_IsolatedPGVerification_ReviewPackage.md#offline-launcher-check).
+
+In ordinary Windows PowerShell, from `backend`, use the existing venv and the same guard, with dotenv disabled, synthetic configuration and both database URLs unset. Run one existing representative ASGI TestClient test, `tests/test_health.py::test_health_endpoint` if that node exists, otherwise the existing TestClient health test found by static source inspection. Use a bounded process deadline. A passing test must exercise the guarded ASGI request and response through normal TestClient startup and teardown. Report the exact node, guard identity or exact launcher reference, environment and result. On failure or timeout, stop and report the exact failing step.
+
+Do not repeat the provider denial, connection-argument, socketpair diagnostic or SQL checks. No database or live provider contact, source edits, or full-suite run. Record the result in the existing review package. A pass returns to Ayush for one conditional approval of the isolated live preflight, migration and regression.
