@@ -1,17 +1,17 @@
 # Chat 8, Node 1 — AC1 disposable migration evidence
 
-**Status:** Runner prepared and checked offline. Live execution is pending the two hidden password prompts in a local Windows PowerShell console.
+**Status:** All three disposable migration cases passed. The user-supplied PowerShell screenshot shows the two hidden prompts, creation of the three named databases, each case's result and postflight, 34 unchanged source fingerprints, and runner process exit `0`.
 
 - Ayush instructed Codex to execute the [pinned AC1 instruction](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/ab56287cfff3bc5c242d55820dafcbf6fff13dbc/03_IMPLEMENTATION/prompts/Chat8_Node1_Instruction_M4AC1DisposableMigrationEvidence.md). The [final regression evidence](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/b20d370b100c69532ee74fbaf7d9c87a046c7155/04_TESTING/test_results/Chat8_Node1_TestResult_M4FinalGuardedBackendRegression.md) remains the regression record.
 - Local HEAD and origin/main matched `59360390e4dcdbe8559b9c7afa7fb4d52cf3be88`. All 34 reviewed source paths matched their expected fingerprints and status, including the two approved replacements. The index was empty.
 - External runner `m4_ac1_disposable.py` SHA-256 `AAC58FEE9980277089F881A11CBE0B140269C8B80D714256126BDA945011D745`. Uses its adjacent `m4_ac1_manifest.txt` and verifies the original launcher hash before reusing the reviewed routing and socket controls. The migration process uses the existing backend venv and normal online Alembic configuration.
-- Offline validation checked the reviewed inputs, simulated native dispatch and wrong-target rejection, resolved the three revisions from the pinned Alembic configuration, and checked the migration call and transition capture with a synthetic URL. No live PostgreSQL connection or credential entry occurred.
+- Offline validation checked the reviewed inputs, simulated native dispatch and wrong-target rejection, resolved the three revisions from the pinned Alembic configuration, and checked the migration call and transition capture with a synthetic URL. That offline check preceded the live run.
 - The runner uses in-process Alembic commands. It emits migration result codes separately from the actual runner process exit code. For the reject case it requires the exact approved refusal before comparing independent before and after snapshots.
 
-| Case | Target | Live result |
-|---|---|---|
-| Fresh | `personal_ai_brain_ac1_fresh` | Pending creation, migration and postflight. |
-| Legacy | `personal_ai_brain_ac1_legacy` | Pending creation, seeding, migration and exact row comparison. |
-| Reject | `personal_ai_brain_ac1_reject` | Pending creation, seeding, refusal and unchanged catalog and row comparison. |
+| Case | Target | Starting state and migration | Independent postflight |
+|---|---|---|---|
+| Fresh | `personal_ai_brain_ac1_fresh` | Empty and unversioned. One Alembic command recorded all three transitions through `0001_initial`, `0002_align_check_names` and `0003_generation_queue` with result `0`. | Exact 0003 catalog and revision. Zero conversations and messages. |
+| Legacy | `personal_ai_brain_ac1_legacy` | Upgrade to `0001_initial` completed with result `0`. Seeded one conversation and three messages. Upgrade through 0002 to 0003 completed with result `0`. | Exact 0003 catalog and revision. Original projections matched exactly, including timestamps and the reply UUID. One conversation and three messages. Sequence counter was zero and all five new nullable fields were NULL. |
+| Reject | `personal_ai_brain_ac1_reject` | Upgrade to `0002_align_check_names` completed with result `0`. Seeded one conversation and two unresolved messages. The single 0003 attempt recorded result `1` and the expected-refusal marker. The runner emits that marker only after matching the exact refusal text `0003 refuses unresolved legacy messages; no backfill or reclassification.` | Exact 0002 catalog and revision. Original rows and catalog matched the pre-attempt snapshot. One conversation and two unchanged messages. No added 0003 columns or indexes. |
 
-No database creation, seed insert, or migration was executed. Backend acceptance remains separate.
+All three disposable databases were left intact. The runner process exited `0`. Backend acceptance remains separate.
