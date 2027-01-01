@@ -482,3 +482,245 @@ if __name__ == "__main__":
 Ayush's terminal screenshot shows that the read-only client exceeded its deadline. It also shows two later upgrade invocations stopping after the hidden prompt with a sanitized ModuleNotFoundError and exit 1. The screenshot contains no successful preflight closure, migration success, or regression evidence.
 
 An offline import-path probe reproduced that psycopg, SQLAlchemy, and alembic.config are available, but app is unavailable when the external launcher directory is the script import root. Explicitly adding the backend working directory made app discoverable. The launcher imports app.config before it dispatches Alembic, which accounts for the observed failure without treating the screenshot as independent evidence of database state. The smallest proposed launcher correction is to verify the backend source directory and add it to the child Python import path before the application import. The pinned launcher was not modified or rerun. The database revision remains independently unverified. Stop conditions apply. No schema, cleanup, or AC1–AC5 acceptance evidence was obtained.
+
+## Corrected launcher and conditional retry
+
+The previous local launcher path now stops immediately. The corrected launcher is at `C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py`, SHA-256 `EBD8EA005549C7C8422692F1EE15E2B4E09D9608036E974F76FF836A08DA2C1A`. Its actual child verifies the backend path and files, places the backend first on sys.path, and resolves and imports app.config before any live password prompt. The read-only timeout is 600 seconds and psql launches with its pager off. The four SQL batches retain their exact content and ordering.
+
+Ordinary PowerShell commands from backend:
+
+```powershell
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py' offline-upgrade
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py' offline-collect
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py' read-only
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py' upgrade
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_launcher_corrected.py' regression
+```
+
+The offline upgrade reached Alembic and the validated routing gate, emitted OfflineDispatchReached and exited 1 as intended before opening any connection. The offline pytest child collected 306 tests and exited 0 with one Starlette deprecation warning. Synthetic pytest summaries verified results longer than one minute and all requested skip, deselection, xfail and xpass counts. All 34 source fingerprints match. The five additional untracked workspace files are four SQL batch copies and the prior worksheet. Their text matches the reviewed artifacts, ignoring line endings and terminal whitespace. They were preserved.
+
+**First live blocker:** fresh exclusive-window confirmation and local hidden password entry are still needed for the fresh read-only preflight. From backend, the existing `batch-1.sql` through `batch-4.sql` can be loaded one at a time via psql with `\i batch-1.sql` and subsequent numbers, checking each batch before proceeding in the same transaction. Only a completed exact empty 0002 preflight permits a single upgrade. Exact 0003 and zero rows must be established independently before regression and again at final postflight. No live connection, migration, or regression was made in this correction. Fresh chain and legacy preservation or rollback evidence remain pending.
+
+```python
+"""Run from backend in ordinary Windows PowerShell with the pinned SQL batches."""
+import getpass
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import warnings
+
+TARGET = dict(host="127.0.0.1", port="5433", dbname="personal_ai_brain_test",
+              user="personal_ai_app")
+OPTIONS = "-c search_path=public -c lock_timeout=1000 -c statement_timeout=3000"
+EXPECTED_BACKEND = Path(r"C:\Users\ayush\Desktop\personal_ai_second_engineering_brain\backend")
+DEADLINE = {"read-only": 600, "upgrade": 120, "regression": 900,
+            "offline-upgrade": 120, "offline-collect": 120}
+SUMMARY = re.compile(
+    r"(?:\d+ (?:passed|failed|skipped|deselected|xfailed|xpassed|errors?|warnings?),? )*"
+    r"\d+ (?:passed|failed|skipped|deselected|xfailed|xpassed|errors?|warnings?) "
+    r"in [\d.]+s(?: \(\d+:\d{2}:\d{2}\))?"
+)
+COLLECTION = re.compile(
+    r"\d+(?:/\d+)? tests? collected(?:, \d+ deselected)? in [\d.]+s"
+    r"(?: \(\d+:\d{2}:\d{2}\))?"
+)
+
+class OfflineDispatchReached(RuntimeError):
+    pass
+
+def offline_native_connect(**params):
+    raise OfflineDispatchReached("Validated native routing reached; no connection opened")
+PSQL = r"C:\Program Files\PostgreSQL\19\bin\psql.exe"
+PROBE = """
+SELECT pg_catalog.current_database(), session_user, current_user,
+       pg_catalog.host(pg_catalog.inet_server_addr()), pg_catalog.inet_server_port(),
+       pg_catalog.current_setting('server_version_num')::pg_catalog.int4,
+       pg_catalog.current_schema(), pg_catalog.current_schemas(true),
+       pg_catalog.current_setting('search_path'), pg_catalog.current_setting('lock_timeout'),
+       pg_catalog.current_setting('statement_timeout'), pg_catalog.pg_my_temp_schema(),
+       pg_catalog.current_setting('transaction_read_only')
+"""
+STOP = "STOP: isolated launcher control or execution failed"
+
+def install_socket_guard():
+    denied = []
+    def audit(name, args):
+        if name == "socket.connect":
+            address = args[1]
+            if isinstance(address, tuple) and address[0] in {"127.0.0.1", "::1"}:
+                return
+        elif name == "socket.getaddrinfo":
+            if args[0] in {None, "127.0.0.1", "::1", "localhost"}:
+                return
+        elif name not in {"socket.gethostbyname", "socket.gethostbyaddr", "socket.sendto", "socket.sendmsg"}:
+            return
+        denied.append(name)
+        raise PermissionError("Outbound network denied")
+    sys.addaudithook(audit)
+    return denied
+
+def constrain(dialect, conn_rec, args, params):
+    if (dialect.name, dialect.driver) != ("postgresql", "psycopg") or args:
+        raise RuntimeError(STOP)
+    if set(params) - (TARGET.keys() | {"password", "context", "options", "connect_timeout"}):
+        raise RuntimeError(STOP)
+    if any(str(params.get(k)) != value for k, value in TARGET.items()):
+        raise RuntimeError(STOP)
+    params.update(options=OPTIONS, connect_timeout=5)
+
+def guarded_connect(native_connect, args, params):
+    expected = {**TARGET, "options": OPTIONS, "connect_timeout": "5"}
+    if args or set(params) - (expected.keys() | {"password", "context"}):
+        raise RuntimeError(STOP)
+    if not params.get("password") or any(str(params.get(k)) != v for k, v in expected.items()):
+        raise RuntimeError(STOP)
+    connection = native_connect(**params)
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(PROBE)
+            (db, login, role, host, port, version, schema, schemas, path,
+             lock, statement, temp, read_only), = cursor.fetchall()
+        if ((db, login, role, host, port) !=
+            (TARGET["dbname"], TARGET["user"], TARGET["user"], TARGET["host"], int(TARGET["port"]))
+            or not 190000 <= version < 200000
+            or (schema, schemas, path, lock, statement, temp, read_only) !=
+            ("public", ["pg_catalog", "public"], "public", "1s", "3s", 0, "off")):
+            raise RuntimeError(STOP)
+        connection.rollback()
+    except BaseException:
+        connection.close()
+        raise
+    return connection
+
+def run_child(phase):
+    offline = phase in {"offline-upgrade", "offline-collect"}
+    if not offline and not sys.stdin.isatty():
+        raise RuntimeError("STOP: hidden local console required")
+    if (set(k for k in os.environ if k.upper().startswith("PG")) !=
+        {"PGCONNECT_TIMEOUT", "PGPASSFILE", "PGSERVICEFILE"}
+        or os.environ.get("PYTHON_DOTENV_DISABLED") != "1"
+        or os.environ.get("GROQ_API_KEY") != "synthetic-offline"
+        or os.environ.get("PGCONNECT_TIMEOUT") != "5"
+        or any(Path(os.environ[k]).exists() for k in ("PGPASSFILE", "PGSERVICEFILE"))
+        or any(k in os.environ for k in ("DATABASE_URL", "TEST_DATABASE_URL"))):
+        raise RuntimeError(STOP)
+    denied = install_socket_guard()
+    import psycopg
+    from alembic.config import Config
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine, URL, make_url
+
+    if Config("alembic.ini").get_main_option("sqlalchemy.url"):
+        raise RuntimeError(STOP)
+    backend = Path.cwd().resolve(strict=True)
+    if backend != EXPECTED_BACKEND.resolve(strict=True):
+        raise RuntimeError(STOP)
+    config_path = backend / "app" / "config.py"
+    for path in (config_path, backend / "alembic" / "env.py",
+                 backend / "tests" / "conftest.py"):
+        if not path.is_file() or not path.resolve().is_relative_to(backend):
+            raise RuntimeError(STOP)
+    sys.path.insert(0, str(backend))
+    from importlib.util import find_spec
+    spec = find_spec("app.config")
+    if spec is None or spec.origin is None or Path(spec.origin).resolve() != config_path:
+        raise RuntimeError(STOP)
+    from app.config import load_settings
+
+    native_connect = offline_native_connect if offline else psycopg.connect
+    psycopg.connect = lambda *args, **params: guarded_connect(native_connect, args, params)
+    event.listen(Engine, "do_connect", constrain)
+
+    if offline:
+        password = "synthetic-offline"
+    else:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            password = getpass.getpass("Isolated personal_ai_app password: ")
+    if not password:
+        raise RuntimeError(STOP)
+
+    url = URL.create("postgresql+psycopg", username=TARGET["user"], password=password,
+                     host=TARGET["host"], port=int(TARGET["port"]), database=TARGET["dbname"])
+    encoded = url.render_as_string(hide_password=False)
+    if make_url(encoded) != url or url.query:
+        raise RuntimeError(STOP)
+    upgrading = phase in {"upgrade", "offline-upgrade"}
+    key = "DATABASE_URL" if upgrading else "TEST_DATABASE_URL"
+    os.environ[key] = encoded
+    del password, url, encoded
+    try:
+        if upgrading:
+            from alembic import command
+            if load_settings().database_url != os.environ[key]:
+                raise RuntimeError(STOP)
+            command.upgrade(Config("alembic.ini"), "0003_generation_queue")
+            return int(bool(denied))
+        import pytest
+        args = ["-q", "-x", "tests"]
+        if phase == "offline-collect":
+            args += ["--collect-only", "-p", "no:cacheprovider"]
+        result = int(pytest.main(args))
+        return result or int(bool(denied))
+    finally:
+        os.environ.pop(key, None)
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--child" and sys.argv[2] in set(DEADLINE) - {"read-only"}:
+        try:
+            return run_child(sys.argv[2])
+        except BaseException as error:
+            print(f"{STOP} ({type(error).__name__})", file=sys.stderr)
+            return 1
+    if len(sys.argv) != 2 or sys.argv[1] not in DEADLINE or (
+        sys.argv[1] not in {"offline-upgrade", "offline-collect"} and not sys.stdin.isatty()
+    ):
+        print("STOP: select one approved phase from a local console")
+        return 1
+    phase = sys.argv[1]
+    if Path.cwd().resolve() != EXPECTED_BACKEND.resolve() or not Path("alembic.ini").is_file():
+        print("STOP: launch from backend")
+        return 1
+    env = {key: os.environ[key] for key in
+           ("SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "TEMP", "TMP")
+           if key in os.environ}
+    env.update(PYTHON_DOTENV_DISABLED="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+               GROQ_API_KEY="synthetic-offline", PGCONNECT_TIMEOUT="5", PSQL_HISTORY="NUL")
+    if phase == "read-only":
+        env["PGOPTIONS"] = ("-c default_transaction_read_only=on -c search_path=pg_catalog "
+                            "-c lock_timeout=1000 -c statement_timeout=3000")
+    with tempfile.TemporaryDirectory(prefix="brain-pg-empty-") as empty:
+        env.update(APPDATA=empty, LOCALAPPDATA=empty, HOME=empty, USERPROFILE=empty,
+                   PGPASSFILE=str(Path(empty) / "no-passfile"),
+                   PGSERVICEFILE=str(Path(empty) / "no-servicefile"))
+        command = [sys.executable, "-E", "-B", "-u", str(Path(__file__).resolve()), "--child", phase]
+        # Launch psql directly so the watchdog owns and reaps the actual client.
+        if phase == "read-only":
+            command = [PSQL, "-X", "-W", "-v", "ON_ERROR_STOP=1", "-P", "pager=off",
+                       "-h", TARGET["host"], "-p", TARGET["port"], "-U", TARGET["user"],
+                       "-d", TARGET["dbname"]]
+        try:
+            if phase == "read-only":
+                return subprocess.run(command, env=env, timeout=DEADLINE[phase]).returncode
+            result = subprocess.run(command, env=env, timeout=DEADLINE[phase],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for line in result.stdout.decode("utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if (re.fullmatch(r"STOP: isolated launcher control or execution failed \([A-Za-z0-9_]+\)", line)
+                    or re.fullmatch(r"FAILED tests/[\w./:\[\]-]+(?: - .*)?", line)
+                    or SUMMARY.fullmatch(line) or COLLECTION.fullmatch(line)):
+                    print(line.split(" - ", 1)[0])
+                elif "StarletteDeprecationWarning" in line:
+                    print("Warning: StarletteDeprecationWarning")
+            print(f"{phase} exit {result.returncode}")
+            return result.returncode
+        except subprocess.TimeoutExpired:
+            print(f"STOP: {phase} exceeded its deadline; client terminated")
+            return 124
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
