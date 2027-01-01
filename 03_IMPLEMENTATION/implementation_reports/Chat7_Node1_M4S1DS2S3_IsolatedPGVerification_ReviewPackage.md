@@ -2015,3 +2015,19 @@ def main():
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
+
+## Single rollback-test diagnostic outcome
+
+The fresh preflight used the pinned launcher against the approved PG19 database and login. The transcript matched the corrected catalog exactly (19 columns, 25 constraints and 11 indexes), showed 0003_generation_queue, zero conversations and messages and zero competing sessions, then completed ROLLBACK and clean exit 0.
+
+The approved single test reproduced the regression failure during the call phase:
+
+```text
+M4 ROLLBACK DETAIL operation=second-worker-step underlying=ProgrammingError sqlstate=none reason=unclassified-driver-error
+M4 FIRST ERROR node=tests/test_s5_corrections.py::test_completion_commit_failure_rolls_back_user_and_reply phase=call fixture=unknown exception=ProgrammingError cause=other-exception db_stage=none db_exception=none
+Warning: StarletteDeprecationWarning
+1 failed, 1 warning in 1.50s
+diagnostic exit 1
+```
+
+The reported failure is at the second call to step(), after the first call satisfied the expected CommitUnconfirmed assertion. The diagnostic does not show that the commit callback's staged-status read or deliberate OperationalError was the underlying cause. No PostgreSQL SQLSTATE, allowlisted primary text, or native-connect/routing failure was reported. The failure was in the test call phase and the summary reported no separate teardown error. No independent post-test row or session evidence was collected. The precise driver operation remains unverified, so no source correction is justified. If separately scoped, the next diagnosis is to capture the safe driver reason category and the innermost relevant repository frame or transaction operation of the second step. Stop after the approved run. No retry, migration, full regression, source edit, or cleanup was performed. AC1 fresh-chain, legacy preservation, and fail-closed migration rollback evidence remain pending.
