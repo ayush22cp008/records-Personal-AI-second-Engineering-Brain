@@ -1071,3 +1071,20 @@ def main():
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
+
+## Approved single-test diagnostic outcome
+
+Ayush supplied the fresh read-only preflight and one diagnostic invocation. The preflight used the pinned diagnostic launcher and all four SQL batches. It showed the approved PG19 identity, zero competing sessions at the identity check, exact 0003 catalog with 19 columns, 25 constraints and 11 valid, ready, live indexes, zero conversations and messages, ROLLBACK, and exit 0.
+
+The one selected test reproduced the original error before its body ran:
+
+```text
+M4 FIRST ERROR node=tests/test_chat.py::test_chat_unknown_conversation_has_no_side_effects phase=setup fixture=isolated_database exception=Failed cause=schema-gate-rejected db_stage=none db_exception=none
+Warning: StarletteDeprecationWarning
+1 warning, 1 error in 0.63s
+diagnostic exit 1
+```
+
+The fixture reached its generic setup rejection after the URL checks. Its try block combines engine creation and checkout, SET TRANSACTION READ ONLY, and verify_isolated_schema; it maps both an exception and a false verifier result to the same rejection. No failure was recorded by the instrumented native-connect or routing/session-probe wrapper. That does not distinguish a false catalog comparison from an exception outside that wrapper, including an exception in the SQLAlchemy connection listener or a SQL statement. The read-only preflight is independent and used the catalog-only path. The fixture uses the application path and compares exact deparsed definitions, including FK text.
+
+The diagnostic establishes the failing boundary, but not a specific SQL field, schema defect, or justified fix. The narrow next investigation, if separately approved, is fixture-side reporting that distinguishes an exception from a false result and returns only the first rejected check or SQL step, safe identifier and exception class as applicable. Preserve exact comparisons and the existing stop behavior. No test rerun, migration, manual cleanup, or source fix was performed. M4-S1D/S2/S3 remain open. AC1 fresh-chain, legacy preservation, and fail-closed rollback evidence remain pending.
