@@ -207,3 +207,11 @@ Require one revision row corresponding to the catalog and counts (0,0). Only str
 
 The live launcher, exclusive window and credential-entry route are pending. Do not treat the SQL review package as a live-run approval.
 
+
+## Offline launcher check
+
+**Database connection settings — PASS.** The actual Alembic entry point, pytest fixture, and worker engine each reached an intercepted psycopg connection boundary. All three resolved to `postgresql+psycopg`, `127.0.0.1:5433/personal_ai_brain_test`, and login `personal_ai_app`. A process-scoped SQLAlchemy Engine `do_connect` listener checked the driver and exact connection target, rejected extra routing parameters, and supplied `connect_timeout=5` and `options=-c search_path=public -c lock_timeout=1000 -c statement_timeout=3000` before the intercepted call. This replaced the fixture's explicit options without editing source. The explicit public path uses PostgreSQL's implicit pg_catalog precedence. Actual effective schemas remain a preflight check. Alembic used DATABASE_URL, then the fixture and worker used the query-free TEST_DATABASE_URL with that migration variable cleared. All credentials were synthetic.
+
+**Provider isolation with local test transport — FAIL in the managed launcher.** The real Groq SDK request was denied by a Python socket audit hook before DNS. A mocked SDK request through HTTPX MockTransport and an in-process HTTPX request through WSGITransport passed. The Windows socketpair timed out after two seconds despite allowing loopback in the hook. An initial unbounded probe was interrupted before the bounded exercise. The existing ASGI test transport is consequently still unverified with this guard. Native libpq was intercepted. The Python socket hook covers neither native libpq nor OS-wide egress.
+
+The remaining offline blocker is demonstrating the guarded local transport in an approved environment where socketpair works. The earlier ordinary-terminal diagnostic predates this guard. The exercise made no database or live provider contact and involved no real credentials, source changes, or full-suite run. The exclusive live window and conditional execution remain gated.
