@@ -476,3 +476,9 @@ def main():
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
+
+## Live attempt stopped
+
+Ayush's terminal screenshot shows that the read-only client exceeded its deadline. It also shows two later upgrade invocations stopping after the hidden prompt with a sanitized ModuleNotFoundError and exit 1. The screenshot contains no successful preflight closure, migration success, or regression evidence.
+
+An offline import-path probe reproduced that psycopg, SQLAlchemy, and alembic.config are available, but app is unavailable when the external launcher directory is the script import root. Explicitly adding the backend working directory made app discoverable. The launcher imports app.config before it dispatches Alembic, which accounts for the observed failure without treating the screenshot as independent evidence of database state. The smallest proposed launcher correction is to verify the backend source directory and add it to the child Python import path before the application import. The pinned launcher was not modified or rerun. The database revision remains independently unverified. Stop conditions apply. No schema, cleanup, or AC1–AC5 acceptance evidence was obtained.
