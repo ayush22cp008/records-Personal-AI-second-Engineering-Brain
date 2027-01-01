@@ -730,3 +730,17 @@ if __name__ == "__main__":
 Ayush supplied the four-batch transcript and the launch screenshot. The screenshot identifies the checkout copy of the corrected launcher, invoked with the existing backend venv and read-only phase. Both the checkout copy and the restored external launcher matched the pinned SHA-256. The four SQL files named by the transcript matched the pinned batch text, allowing line-ending and terminal whitespace differences.
 
 The transcript shows the exact empty 0002 baseline, zero competing sessions at the identity check, and a completed ROLLBACK. The launch screenshot also shows the explicit deadline stop after ROLLBACK and before a clean psql exit. This additional evidence supersedes the earlier interpretation that the launcher completed successfully. The approved timeout stop applies. No upgrade or regression was authorized by this preflight, and ongoing exclusivity was not confirmed. No new migration, regression, or acceptance evidence was obtained. AC1 fresh-chain, legacy preservation, and rollback evidence remain pending.
+
+## Completed cutover and regression stop
+
+The one fresh attempt authorized after the earlier timeout used the corrected external launcher and the pinned SQL batches. Ayush supplied terminal evidence for these outcomes:
+
+| Phase | Actual outcome |
+|---|---|
+| Read-only preflight | PG19 at 127.0.0.1:5433, personal_ai_brain_test, both roles personal_ai_app, catalog-only read-only repeatable read, expected timeouts and zero competing sessions at the identity check. Exact 0002_align_check_names catalog, zero conversations and messages, ROLLBACK, clean psql exit, parent exit 0. |
+| Conditional upgrade | One invocation with the corrected launcher returned upgrade exit 0. |
+| Independent 0003 postflight | 0003_generation_queue, 19 columns, 25 constraints, and 11 valid, ready and live indexes, including the four expected new indexes. Zero conversations, zero messages and zero competing sessions at the identity check. ROLLBACK, clean psql exit, parent exit 0. A Windows psql code-page warning was visible. |
+| Serial regression | Corrected guarded launcher returned **13 passed, 1 warning, 1 error in 1.31s**, regression exit **1**. The warning was StarletteDeprecationWarning. The sanitized summary did not identify the test, fixture or error cause. The previous offline collection of 306 tests is historical collection evidence. The live regression did not complete. |
+| Final post-regression verification | Held at the nonzero regression stop. Post-regression row counts, session/worker quiescence, and the final source checkpoint were not verified. The earlier 0003 postflight is pre-regression evidence. |
+
+AC1 has evidence for the isolated empty-0002 to 0003 upgrade and independent schema check. Fresh migration chain, legacy-row preservation and fail-closed rollback evidence remain pending. AC2–AC5 have no completed live regression acceptance evidence from this run. M4-S1D/S2/S3 remain open. Do not rerun migration or regression, clean unknown rows, or advance to S4 under this stopped attempt. The next review needs a scoped way to obtain the first sanitized pytest error without losing its test or fixture identity.
