@@ -1088,3 +1088,411 @@ diagnostic exit 1
 The fixture reached its generic setup rejection after the URL checks. Its try block combines engine creation and checkout, SET TRANSACTION READ ONLY, and verify_isolated_schema; it maps both an exception and a false verifier result to the same rejection. No failure was recorded by the instrumented native-connect or routing/session-probe wrapper. That does not distinguish a false catalog comparison from an exception outside that wrapper, including an exception in the SQLAlchemy connection listener or a SQL statement. The read-only preflight is independent and used the catalog-only path. The fixture uses the application path and compares exact deparsed definitions, including FK text.
 
 The diagnostic establishes the failing boundary, but not a specific SQL field, schema defect, or justified fix. The narrow next investigation, if separately approved, is fixture-side reporting that distinguishes an exception from a false result and returns only the first rejected check or SQL step, safe identifier and exception class as applicable. Preserve exact comparisons and the existing stop behavior. No test rerun, migration, manual cleanup, or source fix was performed. M4-S1D/S2/S3 remain open. AC1 fresh-chain, legacy preservation, and fail-closed rollback evidence remain pending.
+
+## Fixture first-failure launcher
+
+The process-local trace observes only the pinned isolated_database fixture setup and _verify code. The child checks the exact SHA-256 values of conftest.py and schema_guard.py before credential entry so the reporting map cannot be used against different source. It preserves the original execution order, queries, comparisons, fixture outcomes, ownership and cleanup. The sanitized M4 FIXTURE FIRST line distinguishes a false comparison from an exception. It emits a fixed check identifier and an exception class, with no exception message, rows or connection arguments. The existing M4 FIRST ERROR output remains available. No source files were changed.
+
+Synthetic checks ran the original fixture and verifier with intercepted replies and confirmed unchanged failure outcomes: a false identity comparison, an engine-creation RuntimeError, a SET TRANSACTION READ ONLY ValueError, and an identity-query LookupError. Only the fixed check labels and classes escaped the output filter. No project test or live database call was made.
+
+Artifact: `C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_fixture_first_failure.py`. SHA-256: `D87F99DDC499118E19D3DB5939CC57478C531FB5779583C4F75C3F343000D426`.
+
+In ordinary PowerShell from backend, confirm the reserved window. Since the last independent read-only check preceded the earlier single-test invocation, use a fresh read-only verification. Use the unchanged pinned SQL batches, exact 0003, zero conversations and messages, zero competing sessions, visible ROLLBACK, and clean exit 0. The password stays at the local hidden prompt. Only after those gates pass, use the second command once.
+
+```powershell
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_fixture_first_failure.py' read-only
+.\.venv\Scripts\python.exe -E -B -u 'C:/Users/ayush/.codex/visualizations/2026/12/31/01a2cd52-092d-7e01-b646-abb7decf145b/isolated_pg_fixture_first_failure.py' diagnostic
+```
+
+The remaining live gate is the fresh eligible read-only result in a reserved window with local password entry. Do not run the diagnostic on mismatch or uncertainty. No new live evidence or cause is established. AC1 fresh-chain, legacy preservation, and rollback evidence remain pending.
+
+```python
+"""Run from backend in ordinary Windows PowerShell with the pinned SQL batches."""
+import getpass
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import warnings
+
+TARGET = dict(host="127.0.0.1", port="5433", dbname="personal_ai_brain_test",
+              user="personal_ai_app")
+OPTIONS = "-c search_path=public -c lock_timeout=1000 -c statement_timeout=3000"
+EXPECTED_BACKEND = Path(r"C:\Users\ayush\Desktop\personal_ai_second_engineering_brain\backend")
+DEADLINE = {"read-only": 600, "upgrade": 120, "regression": 900,
+            "offline-upgrade": 120, "offline-collect": 120, "diagnostic": 180}
+SUMMARY = re.compile(
+    r"(?:\d+ (?:passed|failed|skipped|deselected|xfailed|xpassed|errors?|warnings?),? )*"
+    r"\d+ (?:passed|failed|skipped|deselected|xfailed|xpassed|errors?|warnings?) "
+    r"in [\d.]+s(?: \(\d+:\d{2}:\d{2}\))?"
+)
+COLLECTION = re.compile(
+    r"\d+(?:/\d+)? tests? collected(?:, \d+ deselected)? in [\d.]+s"
+    r"(?: \(\d+:\d{2}:\d{2}\))?"
+)
+
+class OfflineDispatchReached(RuntimeError):
+    pass
+
+def offline_native_connect(**params):
+    raise OfflineDispatchReached("Validated native routing reached; no connection opened")
+PSQL = r"C:\Program Files\PostgreSQL\19\bin\psql.exe"
+PROBE = """
+SELECT pg_catalog.current_database(), session_user, current_user,
+       pg_catalog.host(pg_catalog.inet_server_addr()), pg_catalog.inet_server_port(),
+       pg_catalog.current_setting('server_version_num')::pg_catalog.int4,
+       pg_catalog.current_schema(), pg_catalog.current_schemas(true),
+       pg_catalog.current_setting('search_path'), pg_catalog.current_setting('lock_timeout'),
+       pg_catalog.current_setting('statement_timeout'), pg_catalog.pg_my_temp_schema(),
+       pg_catalog.current_setting('transaction_read_only')
+"""
+STOP = "STOP: isolated launcher control or execution failed"
+
+def install_socket_guard():
+    denied = []
+    def audit(name, args):
+        if name == "socket.connect":
+            address = args[1]
+            if isinstance(address, tuple) and address[0] in {"127.0.0.1", "::1"}:
+                return
+        elif name == "socket.getaddrinfo":
+            if args[0] in {None, "127.0.0.1", "::1", "localhost"}:
+                return
+        elif name not in {"socket.gethostbyname", "socket.gethostbyaddr", "socket.sendto", "socket.sendmsg"}:
+            return
+        denied.append(name)
+        raise PermissionError("Outbound network denied")
+    sys.addaudithook(audit)
+    return denied
+
+def constrain(dialect, conn_rec, args, params):
+    if (dialect.name, dialect.driver) != ("postgresql", "psycopg") or args:
+        raise RuntimeError(STOP)
+    if set(params) - (TARGET.keys() | {"password", "context", "options", "connect_timeout"}):
+        raise RuntimeError(STOP)
+    if any(str(params.get(k)) != value for k, value in TARGET.items()):
+        raise RuntimeError(STOP)
+    params.update(options=OPTIONS, connect_timeout=5)
+
+def guarded_connect(native_connect, args, params):
+    expected = {**TARGET, "options": OPTIONS, "connect_timeout": "5"}
+    if args or set(params) - (expected.keys() | {"password", "context"}):
+        raise RuntimeError(STOP)
+    if not params.get("password") or any(str(params.get(k)) != v for k, v in expected.items()):
+        raise RuntimeError(STOP)
+    connection = native_connect(**params)
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(PROBE)
+            (db, login, role, host, port, version, schema, schemas, path,
+             lock, statement, temp, read_only), = cursor.fetchall()
+        if ((db, login, role, host, port) !=
+            (TARGET["dbname"], TARGET["user"], TARGET["user"], TARGET["host"], int(TARGET["port"]))
+            or not 190000 <= version < 200000
+            or (schema, schemas, path, lock, statement, temp, read_only) !=
+            ("public", ["pg_catalog", "public"], "public", "1s", "3s", 0, "off")):
+            raise RuntimeError(STOP)
+        connection.rollback()
+    except BaseException:
+        connection.close()
+        raise
+    return connection
+
+DIAGNOSTIC_NODE = "tests/test_chat.py::test_chat_unknown_conversation_has_no_side_effects"
+DIAGNOSTIC_LINE = re.compile(
+    r"M4 FIRST ERROR node=" + re.escape(DIAGNOSTIC_NODE)
+    + r" phase=(?:setup|call|teardown) fixture=[A-Za-z_][A-Za-z0-9_]*"
+      r" exception=[A-Za-z_][A-Za-z0-9_]*"
+      r" cause=(?:missing-test-url|wrong-test-target|schema-gate-rejected|"
+      r"worker-active-at-cleanup|cleanup-schema-gate-rejected|"
+      r"guard-rejected|other-exception)"
+      r" db_stage=(?:native-connect|routing-or-session-probe|none)"
+      r" db_exception=[A-Za-z_][A-Za-z0-9_]*"
+)
+SAFE_CAUSES = {
+    "Explicit TEST_DATABASE_URL is required for isolated PostgreSQL verification": "missing-test-url",
+    "Test database URL does not match the approved target": "wrong-test-target",
+    "Read-only test database verification failed or unexpected data exists": "schema-gate-rejected",
+    "Worker still alive; owned-row cleanup withheld for safety": "worker-active-at-cleanup",
+    "Isolated schema or zero-row cleanup verification failed": "cleanup-schema-gate-rejected",
+    STOP: "guard-rejected",
+}
+
+FIXTURE_HASHES = {
+    "conftest.py": "139bf368e26105ca305c31976f4398c880790d1b38ad97662088a781d0d6a226",
+    "schema_guard.py": "65fb2c0eee7f2e490c7662724ee48f2d08400d65909777998b77970a48cdfec3",
+}
+FALSE_CHECKS = {
+    171: "identity",
+    182: "tables",
+    199: "columns",
+    204: "revision",
+    219: "constraint-flags",
+    224: "constraint-definitions",
+    234: "not-null",
+    247: "index-inventory",
+    261: "index-definition",
+}
+VERIFIER_STEPS = {
+    161: "identity", 173: "tables", 184: "columns", 201: "revision",
+    206: "constraints", 236: "indexes", 263: "row-counts",
+}
+FIXTURE_STEPS = {
+    42: "engine-create", 44: "engine-checkout", 45: "set-transaction-read-only",
+    46: "verify-schema",
+}
+FIXTURE_LINE = re.compile(
+    r"M4 FIXTURE FIRST kind=(?:comparison|exception)"
+    r" check=(?:" + "|".join(sorted(
+        set(FALSE_CHECKS.values()) | set(VERIFIER_STEPS.values()) | set(FIXTURE_STEPS.values())
+    )) + r") exception=[A-Za-z_][A-Za-z0-9_]*"
+)
+
+def check_fixture_files(backend):
+    for name, expected in FIXTURE_HASHES.items():
+        path = backend / "tests" / name
+        if path.resolve() != path or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise RuntimeError(STOP)
+
+class FixtureFailureTrace:
+    def __init__(self, fixture_code, verifier_code):
+        self.fixture_code = fixture_code
+        self.verifier_code = verifier_code
+        self.first = None
+
+    def dispatch(self, frame, event, arg):
+        if event == "call" and frame.f_code in {self.fixture_code, self.verifier_code}:
+            return self.trace
+        return None
+
+    def trace(self, frame, event, arg):
+        if self.first is not None:
+            return self.trace
+        line = frame.f_lineno
+        verifier = frame.f_code is self.verifier_code
+        if verifier and event == "return" and arg is False:
+            check = FALSE_CHECKS.get(line)
+            if check is None and line >= 263:
+                check = "row-counts"
+            if check is not None:
+                self.first = ("comparison", check, "none")
+        elif event == "exception":
+            steps = VERIFIER_STEPS if verifier else FIXTURE_STEPS
+            if verifier or 42 <= line <= 46:
+                candidates = [start for start in steps if start <= line]
+                if candidates:
+                    name = arg[0].__name__
+                    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+                        name = "unknown"
+                    self.first = ("exception", steps[max(candidates)], name)
+        return self.trace
+
+def diagnostic_reporter(pytest, db_failure):
+    class FirstError:
+        fixture = "unknown"
+        reported = False
+
+        @pytest.hookimpl(hookwrapper=True)
+        def pytest_fixture_setup(self, fixturedef, request):
+            trace = None
+            if fixturedef.argname == "isolated_database":
+                from tests import schema_guard
+                if sys.gettrace() is not None:
+                    raise RuntimeError(STOP)
+                trace = FixtureFailureTrace(fixturedef.func.__code__, schema_guard._verify.__code__)
+                sys.settrace(trace.dispatch)
+            try:
+                outcome = yield
+            finally:
+                if trace is not None:
+                    sys.settrace(None)
+            if outcome.excinfo and trace is not None and trace.first is not None:
+                kind, check, error = trace.first
+                print(f"\nM4 FIXTURE FIRST kind={kind} check={check} exception={error}", flush=True)
+            if outcome.excinfo and self.fixture == "unknown":
+                name = fixturedef.argname
+                if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+                    self.fixture = name
+
+        @pytest.hookimpl(hookwrapper=True)
+        def pytest_runtest_makereport(self, item, call):
+            outcome = yield
+            report = outcome.get_result()
+            if self.reported or item.nodeid != DIAGNOSTIC_NODE or not report.failed:
+                return
+            if call.excinfo is None:
+                return
+            self.reported = True
+            name = call.excinfo.type.__name__
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+                name = "unknown"
+            cause = SAFE_CAUSES.get(str(call.excinfo.value), "other-exception")
+            stage, db_class = db_failure[0] if db_failure else ("none", "none")
+            print(f"\nM4 FIRST ERROR node={DIAGNOSTIC_NODE} phase={report.when} "
+                  f"fixture={self.fixture} exception={name} cause={cause} "
+                  f"db_stage={stage} db_exception={db_class}", flush=True)
+
+    return FirstError()
+
+def run_child(phase):
+    offline = phase in {"offline-upgrade", "offline-collect"}
+    if not offline and not sys.stdin.isatty():
+        raise RuntimeError("STOP: hidden local console required")
+    if (set(k for k in os.environ if k.upper().startswith("PG")) !=
+        {"PGCONNECT_TIMEOUT", "PGPASSFILE", "PGSERVICEFILE"}
+        or os.environ.get("PYTHON_DOTENV_DISABLED") != "1"
+        or os.environ.get("GROQ_API_KEY") != "synthetic-offline"
+        or os.environ.get("PGCONNECT_TIMEOUT") != "5"
+        or any(Path(os.environ[k]).exists() for k in ("PGPASSFILE", "PGSERVICEFILE"))
+        or any(k in os.environ for k in ("DATABASE_URL", "TEST_DATABASE_URL"))):
+        raise RuntimeError(STOP)
+    denied = install_socket_guard()
+    import psycopg
+    from alembic.config import Config
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine, URL, make_url
+
+    if Config("alembic.ini").get_main_option("sqlalchemy.url"):
+        raise RuntimeError(STOP)
+    backend = Path.cwd().resolve(strict=True)
+    if backend != EXPECTED_BACKEND.resolve(strict=True):
+        raise RuntimeError(STOP)
+    config_path = backend / "app" / "config.py"
+    for path in (config_path, backend / "alembic" / "env.py",
+                 backend / "tests" / "conftest.py"):
+        if not path.is_file() or not path.resolve().is_relative_to(backend):
+            raise RuntimeError(STOP)
+    sys.path.insert(0, str(backend))
+    from importlib.util import find_spec
+    spec = find_spec("app.config")
+    if spec is None or spec.origin is None or Path(spec.origin).resolve() != config_path:
+        raise RuntimeError(STOP)
+    from app.config import load_settings
+    if phase == "diagnostic":
+        check_fixture_files(backend)
+
+    native_connect = offline_native_connect if offline else psycopg.connect
+    db_failure = []
+
+    def remember_failure(stage, error):
+        if phase == "diagnostic" and not db_failure:
+            name = type(error).__name__
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+                name = "unknown"
+            db_failure.append((stage, name))
+
+    def observed_native(**params):
+        try:
+            return native_connect(**params)
+        except Exception as error:
+            remember_failure("native-connect", error)
+            raise
+
+    def observed_connect(*args, **params):
+        try:
+            return guarded_connect(observed_native, args, params)
+        except Exception as error:
+            remember_failure("routing-or-session-probe", error)
+            raise
+
+    psycopg.connect = observed_connect
+    event.listen(Engine, "do_connect", constrain)
+
+    if offline:
+        password = "synthetic-offline"
+    else:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            password = getpass.getpass("Isolated personal_ai_app password: ")
+    if not password:
+        raise RuntimeError(STOP)
+
+    url = URL.create("postgresql+psycopg", username=TARGET["user"], password=password,
+                     host=TARGET["host"], port=int(TARGET["port"]), database=TARGET["dbname"])
+    encoded = url.render_as_string(hide_password=False)
+    if make_url(encoded) != url or url.query:
+        raise RuntimeError(STOP)
+    upgrading = phase in {"upgrade", "offline-upgrade"}
+    key = "DATABASE_URL" if upgrading else "TEST_DATABASE_URL"
+    os.environ[key] = encoded
+    del password, url, encoded
+    try:
+        if upgrading:
+            from alembic import command
+            if load_settings().database_url != os.environ[key]:
+                raise RuntimeError(STOP)
+            command.upgrade(Config("alembic.ini"), "0003_generation_queue")
+            return int(bool(denied))
+        import pytest
+        if phase == "diagnostic":
+            result = int(pytest.main(
+                ["-q", "-x", "-s", "-p", "no:cacheprovider", DIAGNOSTIC_NODE],
+                plugins=[diagnostic_reporter(pytest, db_failure)],
+            ))
+            return result or int(bool(denied))
+        args = ["-q", "-x", "tests"]
+        if phase == "offline-collect":
+            args += ["--collect-only", "-p", "no:cacheprovider"]
+        result = int(pytest.main(args))
+        return result or int(bool(denied))
+    finally:
+        os.environ.pop(key, None)
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--child" and sys.argv[2] == "diagnostic":
+        try:
+            return run_child(sys.argv[2])
+        except BaseException as error:
+            print(f"{STOP} ({type(error).__name__})", file=sys.stderr)
+            return 1
+    if len(sys.argv) != 2 or sys.argv[1] not in {"read-only", "diagnostic"} or not sys.stdin.isatty():
+        print("STOP: select one approved phase from a local console")
+        return 1
+    phase = sys.argv[1]
+    if Path.cwd().resolve() != EXPECTED_BACKEND.resolve() or not Path("alembic.ini").is_file():
+        print("STOP: launch from backend")
+        return 1
+    env = {key: os.environ[key] for key in
+           ("SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "TEMP", "TMP")
+           if key in os.environ}
+    env.update(PYTHON_DOTENV_DISABLED="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+               GROQ_API_KEY="synthetic-offline", PGCONNECT_TIMEOUT="5", PSQL_HISTORY="NUL")
+    if phase == "read-only":
+        env["PGOPTIONS"] = ("-c default_transaction_read_only=on -c search_path=pg_catalog "
+                            "-c lock_timeout=1000 -c statement_timeout=3000")
+    with tempfile.TemporaryDirectory(prefix="brain-pg-empty-") as empty:
+        env.update(APPDATA=empty, LOCALAPPDATA=empty, HOME=empty, USERPROFILE=empty,
+                   PGPASSFILE=str(Path(empty) / "no-passfile"),
+                   PGSERVICEFILE=str(Path(empty) / "no-servicefile"))
+        command = [sys.executable, "-E", "-B", "-u", str(Path(__file__).resolve()), "--child", phase]
+        # Launch psql directly so the watchdog owns and reaps the actual client.
+        if phase == "read-only":
+            command = [PSQL, "-X", "-W", "-v", "ON_ERROR_STOP=1", "-P", "pager=off",
+                       "-h", TARGET["host"], "-p", TARGET["port"], "-U", TARGET["user"],
+                       "-d", TARGET["dbname"]]
+        try:
+            if phase == "read-only":
+                return subprocess.run(command, env=env, timeout=DEADLINE[phase]).returncode
+            result = subprocess.run(command, env=env, timeout=DEADLINE[phase],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for line in result.stdout.decode("utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if (re.fullmatch(r"STOP: isolated launcher control or execution failed \([A-Za-z0-9_]+\)", line)
+                    or re.fullmatch(r"FAILED tests/[\w./:\[\]-]+(?: - .*)?", line)
+                    or SUMMARY.fullmatch(line) or COLLECTION.fullmatch(line)
+                    or DIAGNOSTIC_LINE.fullmatch(line) or FIXTURE_LINE.fullmatch(line)):
+                    print(line.split(" - ", 1)[0])
+                elif "StarletteDeprecationWarning" in line:
+                    print("Warning: StarletteDeprecationWarning")
+            print(f"{phase} exit {result.returncode}")
+            return result.returncode
+        except subprocess.TimeoutExpired:
+            print(f"STOP: {phase} exceeded its deadline; client terminated")
+            return 124
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
