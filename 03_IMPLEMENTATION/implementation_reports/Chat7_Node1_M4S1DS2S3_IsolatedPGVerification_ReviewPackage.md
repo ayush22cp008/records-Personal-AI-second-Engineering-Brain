@@ -1496,3 +1496,19 @@ def main():
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
+
+## Fixture first-failure outcome
+
+Ayush supplied the read-only preflight excerpt and the single diagnostic result. The preflight excerpt shows the new launcher, revision 0003_generation_queue, the expected index inventory, zero application rows, ROLLBACK and clean exit 0. Ayush reported the omitted earlier output matched the previous run. The diagnostic stopped during setup before the test body:
+
+```text
+M4 FIXTURE FIRST kind=comparison check=constraint-definitions exception=none
+M4 FIRST ERROR node=tests/test_chat.py::test_chat_unknown_conversation_has_no_side_effects phase=setup fixture=isolated_database exception=Failed cause=schema-gate-rejected db_stage=none db_exception=none
+Warning: StarletteDeprecationWarning
+1 warning, 1 error in 0.65s
+diagnostic exit 1
+```
+
+The first false result is the exact comparison of non-NOT-NULL constraints. In the earlier 0003 catalog capture, PostgreSQL deparsed ck_messages_failure_metadata with an extra pair of parentheses around the complete ANY predicate: `AND (failure_code::text = ANY (ARRAY[...]::text[])) AND`. The frozen test expectation in backend/tests/schema_guard.py has `AND failure_code::text = ANY (ARRAY[...]::text[]) AND`. This is one concrete definition-text mismatch. The live diagnostic identified the comparison group and did not report every differing constraint or capture fixture-side definitions under the application search path.
+
+The smallest supported source proposal is to update the expected deparse string for this specific constraint to the observed parentheses, preserving every cast, literal, operator and exact comparison. Verify the exact fixture-side spelling and test through the existing guard under separate scoped authorization. Do not change the migration, alter database state, add normalization or weaken the comparison. No source fix or further live run occurred. AC1 fresh-chain, legacy preservation and rollback evidence remain pending. M4-S1D/S2/S3 remain open.
