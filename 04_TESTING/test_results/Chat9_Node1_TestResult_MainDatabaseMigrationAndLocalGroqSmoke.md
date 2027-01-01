@@ -1,6 +1,6 @@
 # Chat 9 / Node 1 — Main database migration and local Groq smoke
 
-**Result:** Main database migration and read-only postflight passed. Local live Groq smoke is pending Ayush's separate authorization.
+**Result:** Main database migration and read-only postflight passed. Ayush approved the local live Groq smoke. Startup is blocked by the existing S5 synthetic API process holding port 8000.
 
 [Approved execution instruction](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/834fa5a8c3ce0de3489295f817f716d4cfd8e48b/03_IMPLEMENTATION/prompts/Chat9_Node1_Instruction_MainDatabaseMigrationAndLocalGroqSmoke.md) · [Prior readiness](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/acee8d0fdb30d70c0e3c9589e6bd0e363bead13d/04_TESTING/test_results/Chat9_Node1_TestResult_MainDatabaseReadinessForLocalGroq.md)
 
@@ -15,4 +15,8 @@ Temporary external runner `chat9-main-migrate.py`, SHA-256 `0FEB1AD5B92344A31D41
 
 ## Live Groq gate
 
-Paused after migration postflight. No API or frontend smoke services were started, no message was submitted, and no provider call was made. Once Ayush authorizes the live smoke separately, confirm listener ownership and the configured `openai/gpt-oss-120b` model, then use the canonical loopback origins for one user-directed Send and verify the same stored pair after reload. The earlier readiness record found port 8000 occupied; listener state must be rechecked at that checkpoint.
+Ayush separately approved this live checkpoint. The fresh main database read-only check again passed exact `0003_generation_queue`, zero conversations/messages and zero competing sessions. The configured Groq key was present and the configured model matched `openai/gpt-oss-120b`. The frontend production build passed with the canonical local API address.
+
+The startup bind probe for `127.0.0.1:8000` failed with Windows error `10048`. The Windows TCP table showed `127.0.0.1:8000` in state `Closed` with owning PID `4172`. The process is `node.exe` under PowerShell and matches the standalone `s5-synthetic-api.mjs` script. It is not this smoke run's process. Port 3000 passed the bind probe. The existing process was neither reused nor stopped.
+
+The API and frontend smoke services did not start. No conversation, Send, provider request or user observation was recorded. The next checkpoint is explicit authorization to stop the identified synthetic process, or confirmation that Ayush has already closed it. Then revalidate the exact port and start the guarded run.
