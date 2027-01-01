@@ -1,6 +1,6 @@
 # Chat 9 / Node 1 — Main database migration and local Groq smoke
 
-**Result:** Main database migration and read-only postflight passed. Ayush approved the local live Groq smoke. The guarded app is running and awaiting Ayush's single Send.
+**Result:** Main database migration and read-only postflight passed. The authorized live Groq smoke passed, including reload and reopen.
 
 [Approved execution instruction](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/834fa5a8c3ce0de3489295f817f716d4cfd8e48b/03_IMPLEMENTATION/prompts/Chat9_Node1_Instruction_MainDatabaseMigrationAndLocalGroqSmoke.md) · [Prior readiness](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/acee8d0fdb30d70c0e3c9589e6bd0e363bead13d/04_TESTING/test_results/Chat9_Node1_TestResult_MainDatabaseReadinessForLocalGroq.md)
 
@@ -15,8 +15,12 @@ Temporary external runner `chat9-main-migrate.py`, SHA-256 `0FEB1AD5B92344A31D41
 
 ## Live Groq smoke
 
-Startup was initially blocked by the standalone S5 synthetic API on port 8000. Ayush reported releasing the port. The new bind probes passed for ports 8000 and 3000, and the real owned FastAPI and Next frontend started at the canonical loopback addresses. Frontend HEAD and API health independently returned HTTP 200. The frontend production build passed.
+| Checkpoint | Evidence |
+|---|---|
+| Startup | The standalone S5 synthetic process initially held port 8000. Ayush freed it. The fresh bind probes passed and the owned production frontend and real FastAPI worker started on the approved loopback pair. Frontend HEAD and API health independently returned HTTP 200. A fresh read-only main preflight confirmed exact `0003_generation_queue`, zero application rows and zero competing sessions. |
+| Live Send | Ayush created conversation `…27fac221` (HTTP 201) and submitted one approved Send (HTTP 202) with acknowledged user ID `…af2488ef`. The real Groq adapter recorded one successful request with the model matching `openai/gpt-oss-120b`. The durable worker stored the completed assistant reply `…4f65556d` linked to that user row. |
+| Browser observation | Ayush's screenshots showed the first completed pair and a second submission displayed as unconfirmed in the browser outbox. The temporary smoke wrapper permitted only one live Send and the monitor recorded only one accepted Send and one provider invocation. The second was not persisted and produced no provider request. |
+| Reload and reopen | Codex reloaded the same tab and reopened the same conversation. The history rendered two completed rows and the original-message link. The monitor independently matched user `…af2488ef`, reply `…4f65556d`, private content and reply linkage after the reload. The unsubmitted second item remained in the browser outbox. |
+| Postflight | Smoke runner exit `0`. Owned services were shut down. Read-only main postflight confirmed PG19, revision `0003_generation_queue`, **1 conversation and 2 messages**, zero competing sessions and zero prepared transactions. The completed pair was preserved as user data. |
 
-A fresh main-database snapshot passed exact `0003_generation_queue`, zero conversations/messages and zero competing sessions. The backend Groq key is configured and the model is `openai/gpt-oss-120b`. The temporary runtime caps the smoke at one user-directed Send and disables automatic provider retries for this run. The observation window is 10 minutes. It compares the completed stored pair with browser history read after a new document navigation and preserves the conversation.
-
-Ayush was notified to create one conversation, send one message, wait for its reply, reload and reopen the same conversation. No create, Send, provider reply or user observation had been recorded when this checkpoint was written. The guarded app remains active within its observation window.
+The temporary runtime capped the run at one user-directed Send and disabled automatic provider retries. Only synthetic-free live status, masked IDs and persistence evidence are recorded here. No source changes, deployment or credential disclosure occurred.
