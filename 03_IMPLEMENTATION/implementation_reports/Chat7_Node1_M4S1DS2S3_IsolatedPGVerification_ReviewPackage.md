@@ -215,3 +215,73 @@ The live launcher, exclusive window and credential-entry route are pending. Do n
 **Provider isolation with local test transport — FAIL in the managed launcher.** The real Groq SDK request was denied by a Python socket audit hook before DNS. A mocked SDK request through HTTPX MockTransport and an in-process HTTPX request through WSGITransport passed. The Windows socketpair timed out after two seconds despite allowing loopback in the hook. An initial unbounded probe was interrupted before the bounded exercise. The existing ASGI test transport is consequently still unverified with this guard. Native libpq was intercepted. The Python socket hook covers neither native libpq nor OS-wide egress.
 
 The remaining offline blocker is demonstrating the guarded local transport in an approved environment where socketpair works. The earlier ordinary-terminal diagnostic predates this guard. The exercise made no database or live provider contact and involved no real credentials, source changes, or full-suite run. The exclusive live window and conditional execution remain gated.
+
+## Guarded ASGI smoke test
+
+**PASS.** In ordinary Windows PowerShell from backend, the existing venv ran `tests/test_health.py::test_health_endpoint_returns_ok` with the preceding socket audit policy, dotenv disabled, synthetic Groq configuration, both database URLs unset, and psycopg.connect blocked before libpq. A 30-second parent watchdog bounded the child. The harness entered the existing test's TestClient as a context manager, exercised its GET /api/v1/health assertions, and completed normal lifespan teardown. No outbound attempt was denied or observed by the hook. Exit 0, one pass in 1.76 seconds, and one Starlette HTTPX deprecation warning.
+
+This establishes guarded ASGI transport in ordinary PowerShell. The database connection and real-provider denial checks were reused from the prior offline exercise. The database was never contacted. Return to Ayush for conditional live approval and isolated target exclusivity confirmation.
+
+Exact smoke child executed with the existing venv Python using `-E -B -u -c` under the 30-second subprocess timeout:
+
+```python
+import os
+import sys
+from contextlib import ExitStack
+
+for key in tuple(os.environ):
+    if key.upper().startswith(("PG", "GROQ", "ALEMBIC", "PYTEST")) or key.upper() in {
+        "DATABASE_URL", "TEST_DATABASE_URL", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"
+    }:
+        del os.environ[key]
+os.environ.update(PYTHON_DOTENV_DISABLED="1", GROQ_API_KEY="synthetic-offline",
+                  PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+denied = []
+
+def audit(name, args):
+    if name == "socket.connect":
+        address = args[1]
+        if isinstance(address, tuple) and address[0] in {"127.0.0.1", "::1"}:
+            return
+    elif name == "socket.getaddrinfo":
+        if args[0] in {None, "127.0.0.1", "::1", "localhost"}:
+            return
+    elif name not in {"socket.gethostbyname", "socket.gethostbyaddr", "socket.sendto", "socket.sendmsg"}:
+        return
+    denied.append(name)
+    raise PermissionError("Outbound network denied")
+
+sys.addaudithook(audit)
+import psycopg
+import pytest
+
+def deny_db(*args, **kwargs):
+    raise AssertionError("Unexpected database connection")
+
+psycopg.connect = deny_db
+
+class Lifespan:
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_call(self, item):
+        client_class = item.module.TestClient
+        with ExitStack() as stack:
+            def scoped_client(*args, **kwargs):
+                print("STEP TestClient startup", flush=True)
+                client = stack.enter_context(client_class(*args, **kwargs))
+                print("STEP guarded ASGI request and response", flush=True)
+                return client
+
+            item.module.TestClient = scoped_client
+            try:
+                yield
+                print("STEP TestClient teardown", flush=True)
+            finally:
+                item.module.TestClient = client_class
+        print("STEP teardown complete", flush=True)
+
+result = pytest.main(["-q", "-s", "-p", "no:cacheprovider",
+                     "tests/test_health.py::test_health_endpoint_returns_ok"], plugins=[Lifespan()])
+if denied:
+    raise SystemExit("Unexpected outbound attempt")
+raise SystemExit(result)
+```
