@@ -724,3 +724,9 @@ def main():
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
+
+## Corrected preflight stop point
+
+Ayush supplied the four-batch transcript and the launch screenshot. The screenshot identifies the checkout copy of the corrected launcher, invoked with the existing backend venv and read-only phase. Both the checkout copy and the restored external launcher matched the pinned SHA-256. The four SQL files named by the transcript matched the pinned batch text, allowing line-ending and terminal whitespace differences.
+
+The transcript shows the exact empty 0002 baseline, zero competing sessions at the identity check, and a completed ROLLBACK. The launch screenshot also shows the explicit deadline stop after ROLLBACK and before a clean psql exit. This additional evidence supersedes the earlier interpretation that the launcher completed successfully. The approved timeout stop applies. No upgrade or regression was authorized by this preflight, and ongoing exclusivity was not confirmed. No new migration, regression, or acceptance evidence was obtained. AC1 fresh-chain, legacy preservation, and rollback evidence remain pending.
