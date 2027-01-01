@@ -2031,3 +2031,22 @@ diagnostic exit 1
 ```
 
 The reported failure is at the second call to step(), after the first call satisfied the expected CommitUnconfirmed assertion. The diagnostic does not show that the commit callback's staged-status read or deliberate OperationalError was the underlying cause. No PostgreSQL SQLSTATE, allowlisted primary text, or native-connect/routing failure was reported. The failure was in the test call phase and the summary reported no separate teardown error. No independent post-test row or session evidence was collected. The precise driver operation remains unverified, so no source correction is justified. If separately scoped, the next diagnosis is to capture the safe driver reason category and the innermost relevant repository frame or transaction operation of the second step. Stop after the approved run. No retry, migration, full regression, source edit, or cleanup was performed. AC1 fresh-chain, legacy preservation, and fail-closed migration rollback evidence remain pending.
+
+## Commit connection invalidation and verification stop
+
+The focused second-worker diagnostic localized the rollback test error to the first database access of its second worker step, at DatabaseManager.transaction's SET LOCAL lock_timeout call. It reported a psycopg ProgrammingError from _check_intrans_gen while attempting to change autocommit with transaction status INTRANS. The diagnostic carried no SQLSTATE or SQL statement. The installed SQLAlchemy psycopg pre-ping implementation changes autocommit before sending its ping, consistent with a pooled connection still in a transaction after the first step's injected commit failure. This distinguishes the observed driver error from the inferred checkout sequence.
+
+Ayush approved the targeted fix. In backend/app/db/session.py the exception handler for session.commit() now calls session.invalidate() to discard the checked-out connection. It preserves CommitUnconfirmed for mutations and the original commit exception otherwise. The pre-edit reviewed file SHA-256 was `FD980BE5DE70CDDE592F159A390BDD4BD5779F9EF395ADF213F94276A5059528`. The corrected file SHA-256 is `06DF63169C445FA627D74ABBF9D74748BDF3905785214EA711338FFCF5DFA66E`. The file diff check passed. An offline SQLAlchemy pool smoke using in-memory SQLite and an injected commit exception confirmed CommitUnconfirmed, no connection left checked out, and successful use of a different physical connection by the next transaction. This is offline evidence only.
+
+The follow-up screenshot shows the tail of the read-only session on personal_ai_brain_test with 0003_generation_queue, zero conversations and messages, ROLLBACK and a return to PowerShell after `\q`. The preflight exit code and earlier competing-session output were not captured in this screenshot. The PowerShell command first typed inside psql was rejected as an invalid meta-command and did not invoke pytest. One subsequent invocation from PowerShell used isolated_pg_second_worker_diagnostic.py (SHA-256 `7750A4A03511F210E92C18FC60B2C00863A29BD563A1ED28E48B7C6C6A0D3FA5`) and produced:
+
+```text
+M4 FIXTURE FIRST kind=exception check=engine-checkout exception=OperationalError
+M4 ROLLBACK DETAIL operation=fixture-setup underlying=Failed sqlstate=none reason=unclassified-driver-error
+M4 FIRST ERROR node=tests/test_s5_corrections.py::test_completion_commit_failure_rolls_back_user_and_reply phase=setup fixture=isolated_database exception=Failed cause=schema-gate-rejected db_stage=native-connect db_exception=OperationalError
+Warning: StarletteDeprecationWarning
+1 warning, 1 error in 1.72s
+diagnostic exit 1
+```
+
+The failed verification stopped at native connection establishment before schema comparison or the rollback test body. The fixture's generic schema-gate message does not establish catalog drift. The output does not identify the cause of the OperationalError, including whether authentication was involved. The targeted fix remains unverified on PostgreSQL. Review should address the native-connect blocker and determine a separately scoped verification path before retrying. No further test, migration, full regression, cleanup, or source publication followed. Independent final rows and session state remain unverified. M4-S1D/S2/S3 are open and S4 remains gated. AC1 fresh-chain, legacy preservation and fail-closed migration rollback evidence remain pending.
