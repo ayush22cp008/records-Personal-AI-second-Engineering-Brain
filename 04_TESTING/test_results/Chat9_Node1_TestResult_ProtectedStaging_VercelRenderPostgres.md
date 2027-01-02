@@ -13,3 +13,7 @@
 A SELECT in the Neon SQL Editor returned PostgreSQL version number `190000`, database `engineering_brain_staging`, session and effective role `engineering_brain_staging_owner`, schema `public`, zero public relations, zero public routines and zero other client backends at the observation. There is no Alembic table among the public relations. The editor connection reported `ssl=false`; this is not evidence about direct external client TLS. Verify direct endpoint TLS, exact identity, full empty catalog and absence of competing sessions before migration. Keep the worker disabled and configure a distinct runtime role with scoped grants.
 
 Requested migration approval covers one direct-connection Alembic upgrade on the Neon target above as the owner, from unversioned through `0001_initial` → `0002_align_check_names` → `0003_generation_queue`. Stop if direct TLS or any target checks fail. No migration, data write, paid add-on, deployment, or real provider invocation occurred. Runtime inventory, cloud access tests, backup/recovery verification and synthetic flows remain pending.
+
+## Migration authorization received
+
+Ayush approved one Alembic upgrade through `0003_generation_queue` on `cool-leaf-13839616 / engineering_brain_staging`, contingent on direct TLS and exact-target preflight. An external guarded runner was prepared. Direct endpoint hostname and local owner connection material are pending. The SQL Editor observation did not establish direct TLS. The migration has not been invoked, and the Render worker remains disabled.
