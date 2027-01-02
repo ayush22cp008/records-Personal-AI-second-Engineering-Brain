@@ -1,7 +1,15 @@
-# Chat 9, Node 1 — $0 protected staging preflight
+# Chat 9, Node 1 — $0 protected staging
 
-**Status:** Paused at account sign-in. No staging resources or charges were created.
+**Status:** Neon Free database and protected Vercel Hobby project created. Paused for exact-target migration approval and direct TLS verification. Source pin remains `cf39d412db0f135605939832addc9df0e4717f2c`. [Approved instruction](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/9d9f131d14a798e180363672a7e038be8be81d42/03_IMPLEMENTATION/prompts/Chat9_Node1_Instruction_ProtectedStaging_VercelRenderPostgres.md)
 
-- The [updated approved instruction](https://github.com/ayush22cp008/records-Personal-AI-second-Engineering-Brain/blob/9d9f131d14a798e180363672a7e038be8be81d42/03_IMPLEMENTATION/prompts/Chat9_Node1_Instruction_ProtectedStaging_VercelRenderPostgres.md) replaces the paid proposal. Source remains pinned to `cf39d412db0f135605939832addc9df0e4717f2c`.
-- Vercel documents All Deployments protection on Hobby. Render Free spins down after 15 minutes without inbound traffic. Neon documents PostgreSQL 19 as a creation-time option and 100 monthly CU-hours per Free project. These are provider capabilities. Account quotas, actual selected tiers, region compatibility and the authorized Vercel audience remain to be confirmed before provisioning. [Vercel protection](https://vercel.com/docs/deployment-protection) · [Render Free](https://render.com/docs/free) · [Neon plans](https://neon.com/docs/introduction/plans) · [Neon version support](https://neon.com/docs/postgresql/postgres-version-support)
-- The Render dashboard and Neon console both presented sign-in pages in the opened browser. Account and workspace confirmation requires Ayush to sign in. No service ID, staging URL, redacted database target, Linux deployment inventory or browser evidence exists. The exact-target migration remains a separate approval after the database is provisioned and verified.
+| Platform | Verified result |
+|---|---|
+| Vercel Hobby | Created `engineering-brain-staging`, project `prj_G4AVaOn9q7lHQdTS1VxlKkCHDMDa`. Create response confirmed Vercel Authentication enabled for All Deployments. Team membership returned one OWNER. Requested frontend root `frontend/`, `npm ci` and `npm run build`. Kept Git disconnected to prevent automatic advancement. No deployment, gateway credentials or verified staging URL yet. |
+| Render Free | Signed-in workspace `My Workspace`, source repo matched. Selected Ohio and the $0/month compute option in the form. The form was left unsubmitted. No service or worker is running. |
+| Neon Free | Confirmed current Free plan. Created [engineering-brain-staging](https://console.neon.tech/app/projects/cool-leaf-13839616/branches/br-empty-paper-bnv8hdkz) in AWS Ohio with only the Postgres service enabled. Project `cool-leaf-13839616`, branch `br-empty-paper-bnv8hdkz`, database `engineering_brain_staging`. |
+
+## Database evidence and next approval
+
+A SELECT in the Neon SQL Editor returned PostgreSQL version number `190000`, database `engineering_brain_staging`, session and effective role `engineering_brain_staging_owner`, schema `public`, zero public relations, zero public routines and zero other client backends at the observation. There is no Alembic table among the public relations. The editor connection reported `ssl=false`; this is not evidence about direct external client TLS. Verify direct endpoint TLS, exact identity, full empty catalog and absence of competing sessions before migration. Keep the worker disabled and configure a distinct runtime role with scoped grants.
+
+Requested migration approval covers one direct-connection Alembic upgrade on the Neon target above as the owner, from unversioned through `0001_initial` → `0002_align_check_names` → `0003_generation_queue`. Stop if direct TLS or any target checks fail. No migration, data write, paid add-on, deployment, or real provider invocation occurred. Runtime inventory, cloud access tests, backup/recovery verification and synthetic flows remain pending.
